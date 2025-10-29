@@ -193,10 +193,10 @@ Focus on improvements made, especially in tailoring and content alignment.
                 "actual_data": resume_text[:15000],
                 "temperature": 0.1,
                 "top_p": 0.9,
-                "max_tokens": 5000,
+                "max_tokens": 15000,
                 "top_k": 40,
                 "repeat_penalty": 1.1,
-                "num_ctx": 5000,
+                "num_ctx": 15000,
                 "stop": ["\n\n", "Human:", "```", "Here is", "Analysis:"],
                 "conversation_history": []
             }
