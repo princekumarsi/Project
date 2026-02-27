@@ -8,7 +8,7 @@ const PastResultsModal = ({ isOpen, onClose, pastJds }) => {
   const handleDownloadCSV = async (jdId) => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:5000/api/download-results/${jdId}`);
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/download-results/${jdId}`);
       if (response.ok) {
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);

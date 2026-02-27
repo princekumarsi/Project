@@ -29,21 +29,50 @@ const Navbar = () => {
 
   useEffect(() => {
     const checkAuth = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get(
-          "http://localhost:5000/api/auth/validate",
-          { withCredentials: true }
-        );
-        if (response.data.valid) {
-          setAuth(true, response.data.user);
+  try {
+    setLoading(true);
+    
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token from localStorage:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      console.log('❌ No token found in localStorage');
+      setAuth(false, null);
+      return;
+    }
+
+    // ✅ Send token in Authorization header (not cookies)
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/validate`,
+      {}, // Empty request body
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`, // ✅ This is crucial!
+          'Content-Type': 'application/json'
         }
-      } catch (error) {
-        setAuth(false, null);
-      } finally {
-        setLoading(false);
+        // ❌ Remove withCredentials: true - we're not using cookies anymore
       }
-    };
+    );
+    
+    console.log('✅ Validation response:', response.data);
+    
+    if (response.data.valid) {
+      setAuth(true, response.data.user);
+    } else {
+      // Token is invalid, clear it
+      localStorage.removeItem('token');
+      setAuth(false, null);
+    }
+  } catch (error) {
+    console.log('💥 Auth validation error:', error);
+    // Clear token on error
+    localStorage.removeItem('token');
+    setAuth(false, null);
+  } finally {
+    setLoading(false);
+  }
+};
 
     checkAuth();
   }, [setAuth, setLoading]);
@@ -51,16 +80,19 @@ const Navbar = () => {
   const handleLogout = async () => {
     setLogoutLoading(true);
     try {
-      await axios.post(
-        "http://localhost:5000/api/auth/logout",
-        {},
-        { withCredentials: true }
-      );
-      logout();
-      navigate("/");
-    } catch (error) {
-      console.error("Logout failed:", error);
-    } finally {
+    await axios.post(`${import.meta.env.VITE_BASE_URL}/api/logout`, {}, { 
+      withCredentials: true 
+    });
+    
+    // ✅ Clear token from localStorage
+    localStorage.removeItem('token');
+    
+    // Clear auth state
+    setAuth(false, null);
+    navigate('/login');
+  } catch (err) {
+    console.error('Logout error:', err);
+  }finally {
       setLogoutLoading(false);
     }
   };
@@ -77,15 +109,15 @@ const Navbar = () => {
   }
 
   return (
-    <header className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-gray-50 shadow-lg border-b border-blue-100 sticky top-0 z-50">
+    <header className="flex flex-wrap justify-between items-center gap-2 px-3 sm:px-4 md:px-6 py-3 sm:py-4 bg-gradient-to-r from-blue-50 via-indigo-50 to-gray-50 shadow-lg border-b border-blue-100 sticky top-0 z-50">
       <h1
-        className="text-xl sm:text-2xl md:text-3xl font-extrabold text-blue-600 cursor-pointer transition-all duration-300 hover:scale-105 hover:text-blue-700 hover:shadow-md bg-white/80 backdrop-blur-sm px-3 py-1 rounded-lg"
+        className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-blue-600 cursor-pointer transition-all duration-300 hover:scale-105 hover:text-blue-700 hover:shadow-md bg-white/80 backdrop-blur-sm px-2 py-1 md:px-3 md:py-1 rounded-lg shrink-0"
         onClick={() => navigate("/")}
       >
         Resumaze
       </h1>
 
-      <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4 lg:space-x-6">
+      <div className="flex items-center flex-wrap justify-end gap-1.5 sm:gap-2 md:gap-3 lg:gap-4">
         {isAuthenticated ? (
           <>
             <div className="flex items-center space-x-2 sm:space-x-3 bg-white/60 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-full shadow-md border border-gray-200">
@@ -121,7 +153,7 @@ const Navbar = () => {
                 disabled={logoutLoading}
               >
                 <Settings size={16} className="sm:w-4 sm:h-4 text-purple-600" />
-                <span className="hidden xs:inline">Admin Panel</span>
+                <span className="hidden sm:inline">Admin Panel</span>
               </button>
             )}
 
@@ -132,7 +164,7 @@ const Navbar = () => {
               disabled={logoutLoading}
             >
               <PlusCircle size={16} className="sm:w-4 sm:h-4 text-blue-600" />
-              <span className="hidden xs:inline">Dashboard</span>
+              <span className="hidden sm:inline">Dashboard</span>
             </button>
 
             {/* Filter Resumes Button - Only for Organization Members */}
@@ -146,7 +178,7 @@ const Navbar = () => {
                   size={16}
                   className="sm:w-5 sm:h-5 md:w-6 md:h-6 text-green-700 flex-shrink-0"
                 />
-                <span className="hidden xs:inline">Filter Resumes</span>
+                <span className="hidden sm:inline">Filter Resumes</span>
               </button>
             )}
 
@@ -178,12 +210,12 @@ const Navbar = () => {
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
-                  <span className="hidden xs:inline">Logging Out...</span>
+                  <span className="hidden sm:inline">Logging Out...</span>
                 </div>
               ) : (
                 <>
                   <LogOut size={16} className="sm:w-4 sm:h-4" />
-                  <span className="hidden xs:inline">Logout</span>
+                  <span className="hidden sm:inline">Logout</span>
                 </>
               )}
             </button>
@@ -195,14 +227,14 @@ const Navbar = () => {
               className="flex items-center gap-1 sm:gap-2 text-blue-600 bg-blue-50 border border-blue-200 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-sm hover:bg-blue-100 hover:text-blue-700 hover:shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 text-sm sm:text-base font-medium"
             >
               <LogIn size={16} className="sm:w-4 sm:h-4 text-blue-600" />
-              <span className="hidden xs:inline">Login</span>
+              <span className="hidden sm:inline">Login</span>
             </button>
             <button
               onClick={() => navigate("/signup")}
               className="flex items-center gap-1 sm:gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-md hover:from-blue-700 hover:to-blue-800 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 text-sm sm:text-base font-medium hover:shadow-lg"
             >
               <UserPlus size={16} className="sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">Sign Up</span>
+              <span className="hidden sm:inline">Sign Up</span>
             </button>
           </>
         )}

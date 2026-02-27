@@ -1,0 +1,159 @@
+/* Template12 - Compact two-column design */
+.template12-resume {
+  width: 170mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  font-family: Arial, sans-serif;
+  color: #1a1a1a;
+}
+
+.resume-inner {
+  padding: 8mm;
+  box-sizing: border-box;
+}
+
+/* Header */
+.template12-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1e40af;
+  padding-bottom: 4mm;
+  margin-bottom: 5mm;
+}
+
+.template12-header-main {
+  flex: 1;
+}
+
+.template12-name {
+  font-size: 24pt;
+  font-weight: bold;
+  color: #1e40af;
+  margin: 0 0 2mm 0;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+}
+
+.template12-job-title {
+  font-size: 12pt;
+  color: #4b5563;
+  margin: 0;
+  font-weight: normal;
+}
+
+.template12-contact {
+  text-align: right;
+  font-size: 9pt;
+  color: #4b5563;
+}
+
+.template12-contact-item {
+  margin-bottom: 1mm;
+}
+
+/* Two Column Layout */
+.template12-content {
+  display: flex;
+  gap: 5mm;
+  align-items: flex-start;
+}
+
+.template12-left {
+  flex: 1.6;
+  min-width: 0;
+}
+
+.template12-right {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sections */
+.template12-section {
+  margin-bottom: 5mm;
+  page-break-inside: avoid;
+}
+
+.template12-section-title {
+  font-size: 12pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #1e40af;
+  margin: 0 0 3mm 0;
+  padding-bottom: 1mm;
+  border-bottom: 2px solid #1e40af;
+}
+
+/* Items */
+.template12-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template12-item-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1mm;
+}
+
+.template12-item-title {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.template12-item-company {
+  font-size: 10pt;
+  color: #4b5563;
+  margin-bottom: 1mm;
+}
+
+.template12-item-date {
+  font-size: 9pt;
+  color: #6b7280;
+  white-space: nowrap;
+  margin-left: 3mm;
+}
+
+.template12-text {
+  font-size: 10pt;
+  line-height: 1.3;
+  color: #374151;
+  margin: 0;
+  text-align: justify;
+}
+
+/* Lists */
+.template12-list {
+  list-style-type: disc !important;
+  padding-left: 18px !important;
+  margin: 2mm 0 0 0;
+}
+
+.template12-list li {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  color: #374151;
+  list-style-type: disc !important;
+  display: list-item !important;
+}
+
+/* Print */
+@media print {
+  .template12-resume {
+    width: 100%;
+    min-height: 100vh;
+  }
+  
+  .template12-section {
+    page-break-inside: avoid;
+  }
+  
+  .template12-item {
+    page-break-inside: avoid;
+  }
+}

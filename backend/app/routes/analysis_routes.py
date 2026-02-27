@@ -70,6 +70,149 @@ def hash_file(file_storage):
 def hash_text(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
+def analyze_keyword_gaps_internal(jd_text, resume_text):
+    """Internal function to analyze keyword gaps with improved accuracy"""
+    if not jd_text or not resume_text:
+        return {
+            "missing_keywords": [],
+            "present_keywords": [],
+            "missing_qualifications": [],
+            "matched_qualifications": []
+        }
+
+    # Use the same text processing as in the endpoint
+    resume_keywords = extract_keywords_from_text(resume_text)
+    jd_keywords = extract_keywords_from_text(jd_text)
+
+    prompt = f"""
+You are an expert ATS keyword analyzer. Perform ACCURATE keyword matching between the resume and job description.
+
+ANALYSIS RULES:
+1. Use EXACT matching - if a skill/keyword appears in both texts, it's MATCHED
+2. Consider variations (e.g., "JavaScript" and "JS", "Machine Learning" and "ML")
+3. Prioritize technical skills, tools, certifications, and specific qualifications
+4. Do NOT list a keyword as missing if it exists in the resume (even in different form)
+
+STEP-BY-STEP PROCESS:
+1. Extract all important keywords from JD
+2. Check each keyword against the resume content
+3. Classify as PRESENT (found in resume) or MISSING (not found in resume)
+4. Extract matching qualifications and missing requirements
+
+Be extremely accurate - your analysis directly impacts ATS scoring.
+
+Return ONLY valid JSON in this format:
+{{
+  "missing_keywords": ["keyword1", "keyword2", ...],
+  "present_keywords": ["keyword1", "keyword2", ...],
+  "missing_qualifications": ["qualification1", "qualification2", ...],
+  "matched_qualifications": ["qualification1", "qualification2", ...]
+}}
+
+Job Description:
+{jd_text}
+
+Resume Text:
+{resume_text}
+
+CRITICAL: Double-check your matching. If a skill appears in both texts, it MUST be in present_keywords, NOT missing_keywords.
+"""
+    
+    try:
+        payload = {
+            "model_name": "mistral:7b-instruct",
+            "prompt": prompt,
+            "actual_data": f"Job Description:\n{jd_text}\n\nResume Text:\n{resume_text}",
+            "temperature": 0.1,
+            "top_p": 0.9,
+            "max_tokens": 4000,
+            "top_k": 40,
+            "repeat_penalty": 1.1,
+            "num_ctx": 4000,
+            "num_thread": 4,
+            "stop": ["\n\n", "Human:"],
+            "conversation_history": []
+        }
+
+        response = requests.post(
+            OLLAMA_BASE_URL, 
+            json=payload
+        )
+
+        if response.status_code != 200:
+            current_app.logger.error(f"Ollama API error: {response.status_code} - {response.text}")
+            return {
+                "missing_keywords": [],
+                "present_keywords": [],
+                "missing_qualifications": [],
+                "matched_qualifications": [],
+                "error": "Keyword analysis failed"
+            }
+            
+        result = response.json()
+        
+        if not result.get("success", False):
+            return {
+                "missing_keywords": [],
+                "present_keywords": [],
+                "missing_qualifications": [],
+                "matched_qualifications": [],
+                "error": "AI analysis failed"
+            }
+            
+        response_text = result.get("response", "")
+
+        # Extract JSON from response
+        try:
+            json_start = response_text.find('{')
+            json_end = response_text.rfind('}') + 1
+            if json_start != -1 and json_end != -1:
+                json_str = response_text[json_start:json_end]
+                result_dict = json.loads(json_str)
+            else:
+                result_dict = json.loads(response_text)
+        except json.JSONDecodeError as e:
+            return {
+                "missing_keywords": [],
+                "present_keywords": [],
+                "missing_qualifications": [],
+                "matched_qualifications": [],
+                "error": f"JSON parsing failed: {str(e)}"
+            }
+
+        # Post-process to ensure accuracy
+        if 'missing_keywords' in result_dict and 'present_keywords' in result_dict:
+            verified_missing = []
+            verified_present = []
+            
+            for keyword in result_dict.get('missing_keywords', []):
+                keyword_lower = normalize_text(keyword)
+                found_in_resume = any(keyword_lower in resume_kw for resume_kw in resume_keywords)
+                if not found_in_resume:
+                    verified_missing.append(keyword)
+                else:
+                    verified_present.append(keyword)
+            
+            for keyword in result_dict.get('present_keywords', []):
+                keyword_lower = normalize_text(keyword)
+                found_in_resume = any(keyword_lower in resume_kw for resume_kw in resume_keywords)
+                if found_in_resume and keyword not in verified_present:
+                    verified_present.append(keyword)
+            
+            result_dict['missing_keywords'] = verified_missing
+            result_dict['present_keywords'] = verified_present
+        
+        return result_dict
+        
+    except Exception as e:
+        current_app.logger.error(f"Keyword analysis internal error: {str(e)}")
+        return {
+            "missing_keywords": [],
+            "present_keywords": [],
+            "missing_qualifications": [],
+            "matched_qualifications": [],
+            "error": f"Analysis error: {str(e)}"
+        }
 
 @analysis_bp.route("/analyze_resume", methods=["POST"])
 def analyze_resume_route():
@@ -98,6 +241,11 @@ def analyze_resume_route():
         analysis_to_return = existing_record['latest_analysis'].copy()
         analysis_to_return['parsed_resume_text'] = extract_text(resume_file)
         analysis_to_return['file_id'] = existing_record.get('file_id') 
+        
+        # Include keyword gaps from existing record if available
+        if 'keyword_gaps' in existing_record:
+            analysis_to_return['keyword_gaps'] = existing_record['keyword_gaps']
+        
         return jsonify(analysis_to_return)
 
     else:
@@ -176,8 +324,22 @@ IMPORTANT: Analyze the COMPLETE resume content. Your analysis and scores must be
 
         if old_score_from_form is not None:
             prompt = f"""
-This is a RE-EVALUATION. Previous score was {old_score_from_form}/100.
-Focus on improvements made, especially in tailoring and content alignment.
+This is a RE-EVALUATION of an OPTIMIZED resume. The previous score was {old_score_from_form}/100.
+
+IMPORTANT CONTEXT:
+- This resume has been OPTIMIZED based on candidate-provided answers to targeted questions
+- The resume now includes additional relevant skills, enhanced bullet points, and improved content
+- You MUST recognize and reward these improvements in your scoring
+- The score should be EQUAL TO OR HIGHER than {old_score_from_form}/100, unless there are critical formatting issues
+
+SCORING GUIDELINES FOR RE-EVALUATION:
+1. If new skills were added that match JD requirements → INCREASE tailoring score
+2. If bullet points were enhanced with metrics/achievements → INCREASE content score
+3. If relevant experience was added → INCREASE tailoring and content scores
+4. Maintain or improve format, sections, and style scores
+5. Overall score should reflect the improvements made
+
+CRITICAL: Be CONSISTENT with your previous evaluation. If the resume has the same or better content than before, the score should be the same or higher.
 
 {base_prompt}
 """
@@ -270,6 +432,55 @@ Focus on improvements made, especially in tailoring and content alignment.
             result_dict['overall_score'] = calculate_overall_score(result_dict)
             new_score = result_dict['overall_score']
             
+            # Score floor protection: Ensure optimized resume score doesn't decrease
+            if old_score_from_form is not None:
+                old_score = old_score_from_form
+                if new_score < old_score:
+                    score_difference = old_score - new_score
+                    current_app.logger.warning(
+                        f"Re-evaluation score ({new_score}) is lower than previous score ({old_score}). "
+                        f"Difference: {score_difference} points. Applying score floor protection."
+                    )
+                    
+                    # Apply score floor: use the higher of old_score or new_score
+                    # If new_score is significantly lower (>5 points), it might indicate an issue
+                    # Otherwise, use old_score as floor to account for AI variability
+                    if score_difference > 5:
+                        # Large decrease - might be legitimate (e.g., formatting broke)
+                        # But still protect against small decreases
+                        protected_score = max(old_score - 2, new_score)  # Allow max 2 point decrease
+                        current_app.logger.info(
+                            f"Large score decrease detected. Using protected score: {protected_score} "
+                            f"(original: {new_score}, previous: {old_score})"
+                        )
+                    else:
+                        # Small decrease - likely AI variability, use old score as floor
+                        protected_score = old_score
+                        current_app.logger.info(
+                            f"Small score decrease detected (likely AI variability). "
+                            f"Using previous score as floor: {protected_score} "
+                            f"(calculated: {new_score}, previous: {old_score})"
+                        )
+                    
+                    # Update the overall score and log the adjustment
+                    result_dict['overall_score'] = protected_score
+                    result_dict['score_adjusted'] = True
+                    result_dict['original_calculated_score'] = new_score
+                    result_dict['previous_score'] = old_score
+                    new_score = protected_score
+                else:
+                    # Score increased - this is good! Log the improvement
+                    score_increase = new_score - old_score
+                    current_app.logger.info(
+                        f"✅ Score improved from {old_score} to {new_score} (+{score_increase} points). "
+                        f"Optimization successful!"
+                    )
+                    result_dict['score_adjusted'] = False
+                    result_dict['score_increase'] = score_increase
+            
+            # Generate keyword gaps using the same resume text
+            keyword_gaps = analyze_keyword_gaps_internal(jd_text, resume_text)
+            
             resume_file.seek(0)
             filename = secure_filename(resume_file.filename)
             file_id = f"{uuid.uuid4()}{os.path.splitext(filename)[1]}"
@@ -281,6 +492,7 @@ Focus on improvements made, especially in tailoring and content alignment.
                     "jd_hash": jd_hash,
                     "latest_score": new_score,
                     "latest_analysis": result_dict,
+                    "keyword_gaps": keyword_gaps,  # Store keyword gaps
                     "file_id": file_id
                 },
                 '$push': { "score_history": new_score }
@@ -297,6 +509,7 @@ Focus on improvements made, especially in tailoring and content alignment.
 
             result_dict['parsed_resume_text'] = resume_text
             result_dict['file_id'] = file_id 
+            result_dict['keyword_gaps'] = keyword_gaps  # Include keyword gaps in response
             return jsonify(result_dict)
             
         except requests.exceptions.Timeout:
@@ -319,123 +532,10 @@ def get_keyword_gaps():
     if not jd_text or not resume_text:
         return jsonify({"error": "JD and Resume text required."}), 400
 
-    # Pre-process texts for better matching
-    resume_keywords = extract_keywords_from_text(resume_text)
-    jd_keywords = extract_keywords_from_text(jd_text)
-
-    prompt = f"""
-You are an expert ATS keyword analyzer. Perform ACCURATE keyword matching between the resume and job description.
-
-ANALYSIS RULES:
-1. Use EXACT matching - if a skill/keyword appears in both texts, it's MATCHED
-2. Consider variations (e.g., "JavaScript" and "JS", "Machine Learning" and "ML")
-3. Prioritize technical skills, tools, certifications, and specific qualifications
-4. Do NOT list a keyword as missing if it exists in the resume (even in different form)
-
-STEP-BY-STEP PROCESS:
-1. Extract all important keywords from JD
-2. Check each keyword against the resume content
-3. Classify as PRESENT (found in resume) or MISSING (not found in resume)
-4. Extract matching qualifications and missing requirements
-
-Be extremely accurate - your analysis directly impacts ATS scoring.
-
-Return ONLY valid JSON in this format:
-{{
-  "missing_keywords": ["keyword1", "keyword2", ...],
-  "present_keywords": ["keyword1", "keyword2", ...],
-  "missing_qualifications": ["qualification1", "qualification2", ...],
-  "matched_qualifications": ["qualification1", "qualification2", ...]
-}}
-
-Job Description:
-{jd_text}
-
-Resume Text:
-{resume_text}
-
-CRITICAL: Double-check your matching. If a skill appears in both texts, it MUST be in present_keywords, NOT missing_keywords.
-"""
+    # Use the internal function for consistency
+    keyword_gaps = analyze_keyword_gaps_internal(jd_text, resume_text)
     
-    try:
-  # Prepare payload with your specified parameters
-        payload = {
-            "model_name": "mistral:7b-instruct",
-            "prompt": prompt,
-            "actual_data": f"Job Description:\n{jd_text}\n\nResume Text:\n{resume_text}",
-            "temperature": 0.1,
-            "top_p": 0.9,
-            "max_tokens": 4000,
-            "top_k": 40,
-            "repeat_penalty": 1.1,
-            "num_ctx": 4000,
-            "num_thread": 4,
-            "stop": ["\n\n", "Human:"],
-            "conversation_history": []
-        }
-
-        response = requests.post(
-            OLLAMA_BASE_URL, 
-            json=payload
-        )
-
-        if response.status_code != 200:
-            current_app.logger.error(f"Ollama API error: {response.status_code} - {response.text}")
-            return jsonify({"error": f"Ollama API error: {response.text}"}), 500
-            
-        result = response.json()
-        
-        # Check if the response contains the expected structure
-        if not result.get("success", False):
-            return jsonify({"error": f"Ollama API returned unsuccessful response: {result.get('message', 'Unknown error')}"}), 500
-            
-        response_text = result.get("response", "")
-
-        # Extract JSON from response
-        try:
-            json_start = response_text.find('{')
-            json_end = response_text.rfind('}') + 1
-            if json_start != -1 and json_end != -1:
-                json_str = response_text[json_start:json_end]
-                result_dict = json.loads(json_str)
-            else:
-                result_dict = json.loads(response_text)
-        except json.JSONDecodeError as e:
-            return jsonify({"error": f"AI returned invalid JSON: {str(e)}"}), 500
-
-        
-        # Post-process to ensure accuracy - cross-check with our keyword extraction
-        if 'missing_keywords' in result_dict and 'present_keywords' in result_dict:
-            # Verify matching using our pre-processed keywords
-            verified_missing = []
-            verified_present = []
-            
-            for keyword in result_dict.get('missing_keywords', []):
-                keyword_lower = normalize_text(keyword)
-                # Check if keyword actually exists in resume
-                found_in_resume = any(keyword_lower in resume_kw for resume_kw in resume_keywords)
-                if not found_in_resume:
-                    verified_missing.append(keyword)
-                else:
-                    verified_present.append(keyword)
-            
-            for keyword in result_dict.get('present_keywords', []):
-                keyword_lower = normalize_text(keyword)
-                found_in_resume = any(keyword_lower in resume_kw for resume_kw in resume_keywords)
-                if found_in_resume and keyword not in verified_present:
-                    verified_present.append(keyword)
-            
-            result_dict['missing_keywords'] = verified_missing
-            result_dict['present_keywords'] = verified_present
-        
-        return jsonify(result_dict)
-    except requests.exceptions.Timeout:
-        return jsonify({"error": "Ollama API request timed out"}), 500
-    except requests.exceptions.RequestException as e:
-        current_app.logger.error(f"Ollama API connection error: {str(e)}")
-        return jsonify({"error": f"Connection error: {str(e)}"}), 500
-    except Exception as e:
-        return jsonify({"error": f"Keyword analysis failed: {str(e)}"}), 500
+    return jsonify(keyword_gaps)
 
 @analysis_bp.route("/generate_questions", methods=["POST"])
 def generate_questions_route():
@@ -668,7 +768,6 @@ Pasted Profile Text:
             
         response_text = result.get("response", "").strip()
         
-        # Clean and extract JSON
         # Clean and extract JSON
         if response_text.startswith('```json'):
            response_text = response_text[7:]

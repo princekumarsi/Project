@@ -25,7 +25,7 @@ const OrganisationsList = () => {
     try {
       setLoading(true);
       const response = await axios.get(
-        'http://localhost:5000/api/admin/organisations',
+        `${import.meta.env.VITE_BASE_URL}/api/organisations`,
         {
           withCredentials: true
         }

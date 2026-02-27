@@ -1,5 +1,48 @@
 import { create } from "zustand";
 
+const MANUAL_FORM_STORAGE_KEY = "resumaze_manualForm_v1";
+
+const defaultManualForm = {
+  Name: "",
+  jobTitle: "",
+  email: "",
+  phone: "",
+  location: "",
+  linkedin: "",
+  github: "",
+  photo: "", // base64 or URL for profile photo (optional)
+  summary: "",
+  objective: "",
+  experience: [],
+  education: [],
+  projects: [],
+  skills: [],
+  languages: [],
+  interests: [],
+  achievements: [],
+  internships: [],
+  certifications: [],
+  newExperience: { jobTitle: "", company: "", startDate: "", endDate: "", description: "" },
+  newEducation: { degree: "", school: "", startDate: "", endDate: "" },
+  newProject: { title: "", startDate: "", endDate: "", tech: "", description: "" },
+  newAchievement: { title: "", description: "" },
+  newInternship: { role: "", company: "", startDate: "", endDate: "", description: "" },
+  newCertification: { name: "", issuer: "", date: "" },
+};
+
+const loadInitialManualForm = () => {
+  if (typeof window === "undefined") return defaultManualForm;
+  try {
+    const saved = window.localStorage.getItem(MANUAL_FORM_STORAGE_KEY);
+    if (!saved) return defaultManualForm;
+    const parsed = JSON.parse(saved);
+    return { ...defaultManualForm, ...parsed };
+  } catch (err) {
+    console.error("Failed to load manualForm from localStorage:", err);
+    return defaultManualForm;
+  }
+};
+
 const useResumeStore = create((set) => ({
   // Toggle for fresher/experienced user
   toggle: "fresher", // Default to fresher
@@ -23,38 +66,29 @@ const useResumeStore = create((set) => ({
   template: "microsoft", // Default template
   setTemplate: (template) => set({ template }), // Action to update template
 
-  // Form data for manual resume building
-  manualForm: {
-    Name: "",
-    jobTitle: "",
-    email: "",
-    phone: "",
-    location: "",
-    linkedin: "",
-    github: "",
-    summary: "",
-    objective: "",
-    experience: [],
-    education: [],
-    projects: [],
-    skills: [],
-    languages: [],
-    interests: [],
-    achievements: [],
-    internships: [],
-    certifications: [],
-    newExperience: { jobTitle: "", company: "", startDate: "", endDate: "", description: "" },
-    newEducation: { degree: "", school: "", startDate: "", endDate: "" },
-    newProject: { title: "", startDate: "", endDate: "", tech: "", description: "" },
-    newAchievement: { title: "", description: "" },
-    newInternship: { role: "", company: "", startDate: "", endDate: "", description: "" },
-    newCertification: { name: "", issuer: "", date: "" },
-  },
+  // Form data for manual resume building (hydrated from localStorage if present)
+  manualForm: loadInitialManualForm(),
 
   setManualForm: (form) =>
-    set((state) => ({
-      manualForm: typeof form === "function" ? form(state.manualForm) : form,
-    })),
+    set((state) => {
+      const next =
+        typeof form === "function" ? form(state.manualForm) : form || defaultManualForm;
+      try {
+        if (typeof window !== "undefined") {
+          if (next && Object.keys(next).length) {
+            window.localStorage.setItem(
+              MANUAL_FORM_STORAGE_KEY,
+              JSON.stringify(next)
+            );
+          } else {
+            window.localStorage.removeItem(MANUAL_FORM_STORAGE_KEY);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to persist manualForm to localStorage:", err);
+      }
+      return { manualForm: next };
+    }),
 
   editingIndex: { internship: null, experience: null, project: null },
   setEditingIndex: (index) => set({ editingIndex: index }),
@@ -133,32 +167,7 @@ const useResumeStore = create((set) => ({
       resumeFile: null,
       jdText: "",
       resumeFiles: null,
-      manualForm: {
-        Name: "",
-        jobTitle: "",
-        email: "",
-        phone: "",
-        location: "",
-        linkedin: "",
-        github: "",
-        summary: "",
-        objective: "",
-        experience: [],
-        education: [],
-        projects: [],
-        skills: [],
-        languages: [],
-        interests: [],
-        achievements: [],
-        internships: [],
-        certifications: [],
-        newExperience: { jobTitle: "", company: "", startDate: "", endDate: "", description: "" },
-        newEducation: { degree: "", school: "", startDate: "", endDate: "" },
-        newProject: { title: "", startDate: "", endDate: "", tech: "", description: "" },
-        newAchievement: { title: "", description: "" },
-        newInternship: { role: "", company: "", startDate: "", endDate: "", description: "" },
-        newCertification: { name: "", issuer: "", date: "" },
-      },
+      manualForm: defaultManualForm,
       newExperience: { jobTitle: "", company: "", startDate: "", endDate: "", description: "" },
       newProject: { title: "", tech: "", startDate: "", endDate: "", description: "" },
       newInternship: { role: "", company: "", startDate: "", endDate: "", description: "" },

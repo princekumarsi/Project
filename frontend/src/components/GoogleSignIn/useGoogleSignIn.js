@@ -26,26 +26,36 @@ export const useGoogleSignIn = () => {
     };
 
     const handleCredentialResponse = async (response) => {
-      try {
-        const id_token = response.credential;
-        const res = await fetch("http://localhost:5000/api/auth/google", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id_token }),
-        });
-        const data = await res.json();
+  try {
+    const id_token = response.credential;
+    const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/google`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id_token }),
+    });
+    const data = await res.json();
 
-        if (data.message === "Login successful") {
-          setUser(data.user); // assuming backend sends user object
-          setIsSignedIn(true);
-        } else {
-          throw new Error(data.error || "Login failed");
-        }
-      } catch (err) {
-        console.error("Google Sign-In Error:", err);
+    if (data.message === "Login successful") {
+      console.log('✅ Google login successful');
+      
+      // ✅ Store token in localStorage
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+        console.log('🔑 Token stored in localStorage');
+      } else {
+        console.warn('⚠️ No token received from backend');
       }
-    };
-
+      
+      setUser(data.user); // assuming backend sends user object
+      setIsSignedIn(true);
+      
+    } else {
+      throw new Error(data.error || "Login failed");
+    }
+  } catch (err) {
+    console.error("❌ Google Sign-In Error:", err);
+  }
+};
     // Wait for script to be ready
     if (window.google && window.google.accounts) {
       initializeGoogle();

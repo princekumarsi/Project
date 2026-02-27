@@ -49,7 +49,7 @@ const AdminLayout = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          <div className="bg-white-100 border border-black-400 text-red-700 px-4 py-3 rounded mb-4">
             <h2 className="text-xl font-bold">Access Denied</h2>
             <p>Super admin privileges required.</p>
           </div>

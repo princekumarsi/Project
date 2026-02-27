@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const backendUrl = 'http://localhost:5000';
+const backendUrl = import.meta.env.VITE_BASE_URL;
 
 const StartPage = () => {
   const navigate = useNavigate();

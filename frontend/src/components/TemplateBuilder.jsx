@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Download,
@@ -9,25 +10,38 @@ import {
   XCircle,
   Menu,
   X,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import ResumeForm from "./ResumeForm";
 import Google from "./templates/Google";
 import Meta from "./templates/Meta";
 import Microsoft from "./templates/Microsoft";
-import TemplateSelection from "./TemplateSelection";
 import axios from "axios";
 import juice from "juice";
 import useResumeStore from "../store/useResumeStore";
+import { categories, templates, dummyData } from "./templateConfig";
 import Template4 from "./templates/Template4";
 import Template5 from "./templates/Template5";
 import Template6 from "./templates/Template6";
 import Template7 from "./templates/Template7";
+import Template8 from "./templates/Template8";
+import Template9 from "./templates/Template9";
+import Template10 from "./templates/Template10";
+import Template11 from "./templates/Template11";
+import Template12 from "./templates/Template12";
+import Template13 from "./templates/Template13";
+import Template14 from "./templates/Template14";
 
 export default function TemplateBuilder({
   selectedTemplate,
   resumeData,
   resumeId,
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
   // Default template if none is selected
   const templateId = selectedTemplate || "microsoft";
 
@@ -40,11 +54,23 @@ export default function TemplateBuilder({
     setDataToBuild,
     dataToBuild,
     reset,
+    resumeId: storeResumeId,
+    setTemplate,
   } = useResumeStore();
 
   // Refs for preview and scrolling
   const previewRef = useRef();
   const topRef = useRef();
+  const templateScrollRef = useRef(null);
+
+  // Category & template grid (top section)
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const filteredTemplates = useMemo(() => {
+    if (selectedCategory === "all") return templates;
+    return templates.filter(
+      (t) => t.categories && Array.isArray(t.categories) && t.categories.includes(selectedCategory)
+    );
+  }, [selectedCategory]);
 
   // Local state for UI
   const [title, setTitle] = useState("");
@@ -55,6 +81,18 @@ export default function TemplateBuilder({
   const [saveLoading, setSaveLoading] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [activeView, setActiveView] = useState("form"); // 'form' or 'preview' for mobile
+  const [isTemplateBarVisible, setIsTemplateBarVisible] = useState(true); // show/hide categories + template carousel
+
+  // Switch template (used by top template grid)
+  const handleSelectTemplate = (id) => {
+    setTemplate(id);
+    navigate(`/builder/${id}`, {
+      state: {
+        content: manualForm || {},
+        resumeId: storeResumeId || null,
+      },
+    });
+  };
 
   // Required fields for step validation
   const requiredFields = ["Name", "email", "phone", "education"];
@@ -69,34 +107,7 @@ export default function TemplateBuilder({
     });
   };
 
-  // Initialize manualForm with default structure only on mount
-  useEffect(() => {
-    if (!manualForm) {
-      console.log("Initializing manualForm with default structure");
-      setManualForm({
-        Name: "",
-        jobTitle: "",
-        email: "",
-        phone: "",
-        location: "",
-        linkedin: "",
-        github: "",
-        summary: "",
-        objective: "",
-        experience: [],
-        education: [],
-        projects: [],
-        skills: [],
-        languages: [],
-        interests: [],
-        achievements: [],
-        internships: [],
-        certifications: [],
-      });
-    }
-  }, [setManualForm]);
-
-  // Handle navigation state and initialize form
+  // Handle navigation state and initialize form (while respecting any persisted data)
   useEffect(() => {
     const state = location.state || {};
     console.log("Navigation state:", state);
@@ -115,59 +126,72 @@ export default function TemplateBuilder({
     } else if (state.content || resumeData) {
       console.log("Populating form with existing data");
       const data = state.content || resumeData || {};
-      setManualForm({
-        Name: data.Name || "",
-        jobTitle: data.jobTitle || "",
-        email: data.email || "",
-        phone: data.phone || "",
-        location: data.location || "",
-        linkedin: data.linkedin || "",
-        github: data.github || "",
-        summary: data.summary || "",
-        objective: data.objective || "",
-        experience: data.experience || [],
-        education: data.education || [],
-        projects: data.projects || [],
-        skills: data.skills || [],
-        languages: data.languages || [],
-        interests: data.interests || [],
-        achievements: data.achievements || [],
-        internships: data.internships || [],
-        certifications: data.certifications || [],
-        newExperience: data.newExperience || {
-          jobTitle: "",
-          company: "",
-          startDate: "",
-          endDate: "",
-          description: "",
-        },
-        newEducation: data.newEducation || {
-          degree: "",
-          school: "",
-          startDate: "",
-          endDate: "",
-        },
-        newProject: data.newProject || {
-          title: "",
-          startDate: "",
-          endDate: "",
-          tech: "",
-          description: "",
-        },
-        newAchievement: data.newAchievement || { title: "", description: "" },
-        newInternship: data.newInternship || {
-          role: "",
-          company: "",
-          startDate: "",
-          endDate: "",
-          description: "",
-        },
-        newCertification: data.newCertification || {
-          name: "",
-          issuer: "",
-          date: "",
-        },
-      });
+      setManualForm((prev) => ({
+        ...prev,
+        Name: data.Name || prev?.Name || "",
+        jobTitle: data.jobTitle || prev?.jobTitle || "",
+        email: data.email || prev?.email || "",
+        phone: data.phone || prev?.phone || "",
+        location: data.location || prev?.location || "",
+        linkedin: data.linkedin || prev?.linkedin || "",
+        github: data.github || prev?.github || "",
+        summary: data.summary || prev?.summary || "",
+        objective: data.objective || prev?.objective || "",
+        experience: data.experience || prev?.experience || [],
+        education: data.education || prev?.education || [],
+        projects: data.projects || prev?.projects || [],
+        skills: data.skills || prev?.skills || [],
+        languages: data.languages || prev?.languages || [],
+        interests: data.interests || prev?.interests || [],
+        achievements: data.achievements || prev?.achievements || [],
+        internships: data.internships || prev?.internships || [],
+        certifications: data.certifications || prev?.certifications || [],
+        newExperience:
+          data.newExperience ||
+          prev?.newExperience || {
+            jobTitle: "",
+            company: "",
+            startDate: "",
+            endDate: "",
+            description: "",
+          },
+        newEducation:
+          data.newEducation ||
+          prev?.newEducation || {
+            degree: "",
+            school: "",
+            startDate: "",
+            endDate: "",
+          },
+        newProject:
+          data.newProject ||
+          prev?.newProject || {
+            title: "",
+            startDate: "",
+            endDate: "",
+            tech: "",
+            description: "",
+          },
+        newAchievement:
+          data.newAchievement ||
+          prev?.newAchievement || { title: "", description: "" },
+        newInternship:
+          data.newInternship ||
+          prev?.newInternship || {
+            role: "",
+            company: "",
+            startDate: "",
+            endDate: "",
+            description: "",
+          },
+        newCertification:
+          data.newCertification ||
+          prev?.newCertification || {
+            name: "",
+            issuer: "",
+            date: "",
+          },
+      }));
       setTitle(data.Name ? `${data.Name}'s Resume` : "Untitled Resume");
       if (state.resumeId || resumeId) {
         setResumeId(state.resumeId || resumeId);
@@ -187,16 +211,6 @@ export default function TemplateBuilder({
   useEffect(() => {
     console.log("Current manualForm:", JSON.stringify(manualForm, null, 2));
   }, [manualForm]);
-
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      console.log("Clearing state before page unload");
-      reset();
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [reset]);
 
   // Merge dataToBuild with manualForm
   useEffect(() => {
@@ -308,7 +322,7 @@ export default function TemplateBuilder({
       console.log("Raw HTML from previewRef:", bodyContent);
       bodyContent = juice(bodyContent);
       console.log("Inlined HTML:", bodyContent);
-      const response = await fetch("http://127.0.0.1:5000/download_pdf", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/download_pdf`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ html: bodyContent, template: templateId }),
@@ -339,70 +353,90 @@ export default function TemplateBuilder({
   const isSaving = useRef(false);
 
   const saveResume = async () => {
-    if (isSaving.current) {
-      console.log("⚠️ Skipping save: Previous save still in progress");
-      return;
+  if (isSaving.current) {
+    console.log("⚠️ Skipping save: Previous save still in progress");
+    return;
+  }
+
+  console.log("🟡 Save triggered", {
+    manualForm: JSON.stringify(manualForm, null, 2),
+    title,
+    templateId,
+    resumeId,
+  });
+
+  if (!manualForm || !Object.keys(manualForm).length) {
+    console.log("⚠️ Skipping save: Missing form data");
+    setSaveStatus("error");
+    setTimeout(() => setSaveStatus("idle"), 4000);
+    return;
+  }
+
+  const currentPayload = {
+    title: title || "Untitled Resume",
+    content: manualForm,
+    template: templateId || defaultTemplateId,
+  };
+
+  isSaving.current = true;
+  setSaveLoading(true);
+  setSaveStatus("saving");
+  try {
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token for save:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
     }
 
-    console.log("🟡 Save triggered", {
-      manualForm: JSON.stringify(manualForm, null, 2),
-      title,
-      templateId,
-      resumeId,
-    });
-
-    if (!manualForm || !Object.keys(manualForm).length) {
-      console.log("⚠️ Skipping save: Missing form data");
-      setSaveStatus("error");
-      setTimeout(() => setSaveStatus("idle"), 4000);
-      return;
-    }
-
-    const currentPayload = {
-      title: title || "Untitled Resume",
-      content: manualForm,
-      template: templateId || defaultTemplateId,
+    const headers = {
+      'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+      'Content-Type': 'application/json'
     };
 
-    isSaving.current = true;
-    setSaveLoading(true);
-    setSaveStatus("saving");
-    try {
-      let response;
-      if (resumeId) {
-        console.log(`Updating resume with ID: ${resumeId}`);
-        response = await axios.put(
-          `http://localhost:5000/update/${resumeId}`,
-          currentPayload,
-          { withCredentials: true }
-        );
-        console.log("✅ Saved (updated)", response.data);
-      } else {
-        console.log("Creating new resume");
-        response = await axios.post(
-          "http://localhost:5000/save",
-          currentPayload,
-          {
-            withCredentials: true,
-          }
-        );
-        console.log("✅ Saved (created)", response.data);
-        if (response.data._id) {
-          console.log("Setting new resumeId:", response.data._id);
-          setResumeId(response.data._id);
-        }
+    let response;
+    if (resumeId) {
+      console.log(`Updating resume with ID: ${resumeId}`);
+      response = await axios.put(
+        `${import.meta.env.VITE_BASE_URL}/api/update/${resumeId}`,
+        currentPayload,
+        { headers } // ✅ Use headers instead of withCredentials
+      );
+      console.log("✅ Saved (updated)", response.data);
+    } else {
+      console.log("Creating new resume");
+      response = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/api/save`,
+        currentPayload,
+        { headers } // ✅ Use headers instead of withCredentials
+      );
+      console.log("✅ Saved (created)", response.data);
+      if (response.data._id) {
+        console.log("Setting new resumeId:", response.data._id);
+        setResumeId(response.data._id);
       }
-      setSaveStatus("saved");
-      setTimeout(() => setSaveStatus("idle"), 2000);
-    } catch (err) {
-      console.error("❌ Save failed:", err.response?.data || err.message);
-      setSaveStatus("error");
-      setTimeout(() => setSaveStatus("idle"), 4000);
-    } finally {
-      isSaving.current = false;
-      setSaveLoading(false);
     }
-  };
+    setSaveStatus("saved");
+    setTimeout(() => setSaveStatus("idle"), 2000);
+  } catch (err) {
+    console.error("❌ Save failed:", err.response?.data || err.message);
+    
+    // ✅ Handle authentication errors
+    if (err.response?.status === 401) {
+      console.log('🔐 Authentication failed, clearing token');
+      localStorage.removeItem('token');
+      // Optionally redirect to login
+      // navigate('/login');
+    }
+    
+    setSaveStatus("error");
+    setTimeout(() => setSaveStatus("idle"), 4000);
+  } finally {
+    isSaving.current = false;
+    setSaveLoading(false);
+  }
+};
 
   // Render preview based on selected template
   const renderPreview = () => {
@@ -417,23 +451,56 @@ export default function TemplateBuilder({
         return <Meta {...props} ref={previewRef} />;
       case "microsoft":
         return <Microsoft {...props} ref={previewRef} />;
+      case "orbit":
+        return <Google {...props} ref={previewRef} />;
+      case "celestial":
+      case "galaxy":
+        return <Template8 {...props} ref={previewRef} />;
+      case "solstice":
+        return <Template9 {...props} ref={previewRef} />;
+      case "astral":
+        return <Microsoft {...props} ref={previewRef} />;
+      case "starburst":
+        return <Template14 {...props} ref={previewRef} />;
+      case "comet":
+      case "astralis":
+        return <Template13 {...props} ref={previewRef} />;
+      case "eclipse":
+        return <Template7 {...props} ref={previewRef} />;
+      case "aether":
+        return <Template10 {...props} ref={previewRef} />;
+      case "zenith":
+        return <Template12 {...props} ref={previewRef} />;
       case "template4":
         return <Template4 {...props} ref={previewRef} />;
-
       case "template5":
         return <Template5 {...props} ref={previewRef} />;
       case "template6":
         return <Template6 {...props} ref={previewRef} />;
       case "template7":
         return <Template7 {...props} ref={previewRef} />;
+      case "template8":
+        return <Template8 {...props} ref={previewRef} />;
+      case "template9":
+        return <Template9 {...props} ref={previewRef} />;
+      case "template10":
+        return <Template10 {...props} ref={previewRef} />;
+      case "template11":
+        return <Template11 {...props} ref={previewRef} />;
+      case "template12":
+        return <Template12 {...props} ref={previewRef} />;
+      case "template13":
+        return <Template13 {...props} ref={previewRef} />;
+      case "template14":
+        return <Template14 {...props} ref={previewRef} />;
       default:
         return <Microsoft {...props} ref={previewRef} />;
     }
   };
 
-  // Mobile view toggle with template selection button
+  // Mobile view toggle with template selection button (hidden from md up)
   const MobileViewToggle = () => (
-    <div className="lg:hidden  flex justify-between items-center mb-4 bg-white p-2 rounded-lg shadow-sm">
+    <div className="md:hidden flex justify-between items-center mb-2 md:mb-4 bg-white p-2 rounded-lg shadow-sm">
       <button
         onClick={() => setIsMobileSidebarOpen(true)}
         className="flex items-center gap-2 px-3 py-4 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
@@ -467,13 +534,22 @@ export default function TemplateBuilder({
     </div>
   );
 
+  // Chunk templates into pages of 6 for equal spacing and full-width layout
+  const templateChunks = useMemo(() => {
+    const list = filteredTemplates;
+    if (list.length === 0) return [];
+    const chunks = [];
+    for (let i = 0; i < list.length; i += 6) chunks.push(list.slice(i, i + 6));
+    return chunks;
+  }, [filteredTemplates]);
+
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50" ref={topRef}>
+    <div className="flex flex-col h-screen bg-gray-50 overflow-hidden" ref={topRef}>
       {/* Mobile Header */}
 
-      {/* Step Indicator - Mobile Version */}
-      <div className="sticky top-0 z-40 bg-white shadow-md py-3 px-2 border-b border-gray-200 lg:top-0">
-        <div className="max-w-5xl mx-auto flex justify-between items-center relative">
+      {/* Step Indicator - responsive padding */}
+      <div className="flex-shrink-0 sticky top-0 z-40 bg-white shadow-md py-2 md:py-3 px-2 sm:px-3 md:px-4 border-b border-gray-200">
+        <div className="max-w-4xl md:max-w-5xl mx-auto flex justify-between items-center relative">
           {[
             { step: 1, label: "Template" },
             { step: 2, label: "Details" },
@@ -544,184 +620,214 @@ export default function TemplateBuilder({
         </div>
       </div>
 
-      {/* Floating Menu Button for Mobile */}
-      <motion.button
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50"
-        onClick={() => setIsMobileSidebarOpen(true)}
-        whileTap={{ scale: 0.9 }}
-      >
-        <Menu size={24} />
-      </motion.button>
-
-      {/* Mobile Sidebar Overlay */}
-      <AnimatePresence>
-        {isMobileSidebarOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black z-40 lg:hidden"
-              onClick={() => setIsMobileSidebarOpen(false)}
-            />
-            <motion.div
-              initial={{ x: -300 }}
-              animate={{ x: 0 }}
-              exit={{ x: -300 }}
-              transition={{ type: "tween", ease: "easeInOut" }}
-              className="fixed left-0 top-0 h-full w-65 bg-white shadow-xl z-50 lg:hidden"
-            >
-              <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-                <h2 className="text-lg font-semibold">Templates</h2>
-                <button
-                  onClick={() => setIsMobileSidebarOpen(false)}
-                  className="p-1 rounded-md text-gray-500 hover:bg-gray-100"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="p-4  h-full">
-                <TemplateSelection
-                  onSelect={() => setIsMobileSidebarOpen(false)}
-                />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* Main Layout */}
-      <div className="flex flex-grow">
-        {/* Desktop Sidebar */}
-        <div className="hidden lg:block w-55 min-w-[240px] border-r border-blue-100 bg-white shadow-md sticky top-0 h-screen">
-          <TemplateSelection />
+      {/* Toggle: when template bar is hidden, show a slim bar to expand it again */}
+      {!isTemplateBarVisible && (
+        <div className="flex-shrink-0 w-full bg-white border-b border-gray-200 shadow-sm px-2 sm:px-3 md:px-4 py-2">
+          <button
+            type="button"
+            onClick={() => setIsTemplateBarVisible(true)}
+            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium text-sm transition-colors border border-blue-200"
+            aria-label="Show templates"
+          >
+            <ChevronDown size={18} />
+            <span>Show templates</span>
+          </button>
         </div>
+      )}
 
-        <div className="flex  flex-col lg:flex-row gap-4  w-full mx-auto">
-          {/* Mobile View Toggle */}
+      {/* Top: Categories (full width) + Template row (horizontal scroll with arrows) - can be hidden for more space */}
+      {isTemplateBarVisible && (
+        <div className="flex-shrink-0 w-full bg-white border-b border-gray-200 shadow-sm px-2 sm:px-3 md:px-4 py-2 md:py-3">
+          {/* Category tabs - full horizontal space, scroll on very narrow */}
+          <div className="flex w-full items-center gap-1 pb-2 overflow-x-auto">
+            {categories.map((cat) => {
+              const Icon = cat.icon;
+              const isActive = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg font-medium text-xs sm:text-sm whitespace-nowrap transition-all duration-200 ${
+                    isActive
+                      ? "bg-blue-600 text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200 hover:text-gray-900"
+                  }`}
+                >
+                  {Icon && <Icon size={14} className="flex-shrink-0" />}
+                  <span className="truncate">{cat.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          {/* Template row - always full width; max 6 per view with equal spacing; arrow scroll when more than 6 */}
+          <div className="mt-2 flex items-center gap-1 md:gap-2">
+            <p className="text-xs text-gray-500 flex-shrink-0 w-24 sm:w-28 md:w-32">
+              {selectedCategory === "all"
+                ? `Showing all ${filteredTemplates.length} templates`
+                : `${filteredTemplates.length} in category`}
+            </p>
+            {templateChunks.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (templateScrollRef.current) templateScrollRef.current.scrollBy({ left: -templateScrollRef.current.offsetWidth, behavior: "smooth" });
+                }}
+                className="flex-shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-600 hover:text-blue-600 transition-colors"
+                aria-label="Scroll templates left"
+              >
+                <ChevronLeft size={20} />
+              </button>
+            )}
+            <div
+              ref={templateScrollRef}
+              className="flex-1 flex overflow-x-auto overflow-y-hidden py-2 px-1 scroll-smooth min-w-0 w-full"
+              style={{ scrollbarGutter: "stable" }}
+            >
+              {filteredTemplates.length === 0 ? (
+                <div className="flex items-center justify-center flex-1 w-full py-6 text-gray-500 text-sm">
+                  No templates in this category. Try &quot;All Templates&quot;.
+                </div>
+              ) : (
+                templateChunks.map((chunk, chunkIndex) => (
+                  <div
+                    key={chunkIndex}
+                    className="flex flex-shrink-0 w-full min-w-full justify-evenly gap-2.5 px-1"
+                  >
+                    {chunk.map(({ id, name, description, PreviewComponent }) => {
+                      const isActive = templateId === id;
+                      return (
+                        <div
+                          key={id}
+                          onClick={() => handleSelectTemplate(id)}
+                          className={`flex-shrink-0 w-[100px] sm:w-[110px] md:w-[130px] cursor-pointer rounded-lg md:rounded-xl border-2 transition-all duration-200 overflow-hidden bg-white group relative ${
+                            isActive
+                              ? "border-blue-500 shadow-lg ring-2 ring-blue-200 z-10 scale-105"
+                              : "border-gray-200 hover:border-blue-400 hover:shadow-2xl hover:ring-2 hover:ring-blue-200 hover:z-20 hover:scale-110 hover:-translate-y-1"
+                          }`}
+                          title={`Use ${name} template`}
+                        >
+                          <div className="h-[90px] overflow-hidden border-b border-gray-100 p-1">
+                            <div className="transform scale-[0.14] origin-top-left pointer-events-none w-[650px]">
+                              <PreviewComponent data={dummyData} />
+                            </div>
+                          </div>
+                          <div className="px-2 py-1.5 bg-gray-50 text-center">
+                            <p className="text-xs font-semibold text-gray-800 truncate">{name}</p>
+                            <p className="text-[10px] text-gray-500 truncate">{description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+            </div>
+            {templateChunks.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (templateScrollRef.current) templateScrollRef.current.scrollBy({ left: templateScrollRef.current.offsetWidth, behavior: "smooth" });
+                }}
+                className="flex-shrink-0 w-9 h-9 rounded-full border border-gray-300 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-600 hover:text-blue-600 transition-colors"
+                aria-label="Scroll templates right"
+              >
+                <ChevronRight size={20} />
+              </button>
+            )}
+          </div>
+          {/* Hide templates button - centered at bottom of this section */}
+          <div className="flex justify-center mt-3">
+            <button
+              type="button"
+              onClick={() => setIsTemplateBarVisible(false)}
+              className="flex items-center gap-1.5 py-2 px-4 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-xs sm:text-sm transition-colors border border-gray-200"
+              aria-label="Hide templates"
+              title="Hide templates for a bigger form and preview"
+            >
+              <ChevronUp size={16} />
+              <span>Hide templates</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main Layout: Form (left) + Preview (right) - two columns from md (tablets/small laptops) */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div className="flex flex-col md:flex-row w-full flex-1 min-h-0 overflow-hidden">
+          {/* Mobile View Toggle - only below md */}
           <MobileViewToggle />
 
-          {/* Form Section - Hidden on mobile when preview is active */}
+          {/* Form Section - bounded height + own scrollbar (details filling) */}
           <section
-            className={`w-full lg:w-1/2 bg-white rounded-lg shadow-md transition-all ${
-              activeView === "preview" ? "hidden lg:block" : "block"
+            className={`w-full md:w-1/2 md:min-h-0 md:overflow-hidden flex flex-col bg-white border-r border-gray-200 shadow-sm ${
+              activeView === "preview" ? "hidden md:flex" : "flex"
             }`}
           >
             {loading ? (
-              <div className="flex flex-col items-center justify-center py-16 text-blue-600">
+              <div className="flex flex-col items-center justify-center flex-1 py-16 text-blue-600">
                 <div className="w-10 h-10 border-4 border-blue-300 border-t-transparent rounded-full animate-spin mb-4"></div>
                 <p className="text-sm font-medium">Processing your resume...</p>
               </div>
             ) : (
-              <ResumeForm />
+              <div className="flex-1 min-h-0 overflow-y-scroll overflow-x-hidden p-3 sm:p-4 md:p-4" style={{ WebkitOverflowScrolling: "touch" }}>
+                <ResumeForm />
+              </div>
             )}
           </section>
 
-          {/* Preview Section - Hidden on mobile when form is active */}
+          {/* Preview Section - bounded height + own scrollbar (live preview) */}
           <section
-            className={`w-full lg:w-1/2 bg-white rounded-lg p-4 lg:sticky lg:top-4 ${
-              activeView === "form" ? "hidden lg:block" : "block"
+            className={`w-full md:w-1/2 md:min-h-0 md:overflow-hidden flex flex-col bg-white pl-2 pr-2 md:pl-3 md:pr-3 py-2 ${
+              activeView === "form" ? "hidden md:flex" : "flex"
             }`}
           >
-            <div className="sticky top-0 bg-white pb-3 z-10 flex flex-col gap-2 border-0 border-gray-200 mb-4">
-              <div className="flex items-center gap-2 flex-1 flex-wrap">
-                <button
-                  onClick={handleDownloadPDF}
-                  className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed flex-1 min-w-[140px] justify-center"
-                  disabled={downloadLoading}
-                >
-                  {downloadLoading ? (
-                    <div className="flex items-center gap-2">
-                      <svg
-                        className="animate-spin h-4 w-4 text-white"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        ></path>
-                      </svg>
-                      Downloading...
-                    </div>
-                  ) : (
-                    <>
-                      <Download size={16} className="inline" />
-                      Download PDF
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={saveResume}
-                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-md text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed flex-1 min-w-[140px] justify-center"
-                  disabled={saveLoading}
-                >
-                  {saveLoading ? (
-                    <div className="flex items-center gap-2">
-                      <svg
-                        className="animate-spin h-4 w-4 text-white"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        ></circle>
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        ></path>
-                      </svg>
-                      Saving...
-                    </div>
-                  ) : (
-                    <>
-                      <Save size={16} className="inline" />
-                      Save Resume
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Save Status Indicator */}
+            {/* Compact single-row header */}
+            <div className="flex-shrink-0 flex items-center gap-2 flex-wrap mb-1">
+              <button
+                onClick={handleDownloadPDF}
+                className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={downloadLoading}
+              >
+                {downloadLoading ? (
+                  <svg className="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                ) : (
+                  <Download size={14} />
+                )}
+                <span>Download PDF</span>
+              </button>
+              <button
+                onClick={saveResume}
+                className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white px-2.5 py-1.5 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={saveLoading}
+              >
+                {saveLoading ? (
+                  <svg className="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                ) : (
+                  <Save size={14} />
+                )}
+                <span>Save Resume</span>
+              </button>
               {saveStatus !== "idle" && (
-                <div
-                  className={`text-xs mt-1 px-2 py-1 rounded ${
-                    saveStatus === "saving"
-                      ? "bg-blue-100 text-blue-800"
-                      : saveStatus === "saved"
-                      ? "bg-green-100 text-green-800"
-                      : "bg-red-100 text-red-800"
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded ${
+                    saveStatus === "saving" ? "bg-blue-100 text-blue-800" : saveStatus === "saved" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
                   }`}
                 >
                   {saveStatus === "saving" && "Saving..."}
-                  {saveStatus === "saved" && "Resume saved successfully!"}
-                  {saveStatus === "error" &&
-                    "Error saving resume. Please try again."}
-                </div>
+                  {saveStatus === "saved" && "Saved!"}
+                  {saveStatus === "error" && "Error"}
+                </span>
               )}
             </div>
 
-            {/* Scrollable preview area - now flex-grow for proper height */}
-            <div className="flex-1 fixed overflow-y-auto p-4 bg-gray-50 rounded-lg max-h-[calc(100vh-200px)]">
+            {/* Preview content - bounded height + scrollbar (live preview) */}
+            <div className="flex-1 min-h-0 overflow-y-scroll overflow-x-hidden pt-8 md:pt-[11rem] pb-3 pr-1 bg-gray-50 rounded-lg" style={{ WebkitOverflowScrolling: "touch" }}>
               {renderPreview()}
             </div>
           </section>

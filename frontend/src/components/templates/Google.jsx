@@ -14,9 +14,11 @@ const Google = forwardRef(({ data = {} }, ref) => {
 
   const {
     Name = "Jennifer Jobscan",
+    jobTitle = "Product Manager",
     email = "jennifer@jobscan.co",
     phone = "(123) 456-7890",
-    location = "",
+    location="",
+    photo,
     linkedin,
     github,
     summary = "",
@@ -33,128 +35,167 @@ const Google = forwardRef(({ data = {} }, ref) => {
   } = data || {};
 
   return (
-    <div ref={ref} className="resume-t2">
+    <div
+      ref={ref}
+      className="resume-t2 "
+    
+    >
       {/* Header */}
-      <header className="header-t2">
-        <h1>{Name}</h1>
-        <div className="contact-info-t2">
-          <span>
+      <div className="header-t2 text-center pb-3">
+        {photo && (
+          <img src={photo} alt="" className="mx-auto mb-2" style={{ width: "72px", height: "72px", objectFit: "cover", borderRadius: "8px" }} />
+        )}
+        <h1 className="font-bold text-[24px]">{Name}</h1>
+        <div className="contact-info-t2 mt-1 space-x-4 text-[10px]">
+          <span className="mr-2">
             <strong>Phone:</strong> {phone}
           </span>
-          <span>
-            <strong>Email:</strong> {email}
+          <span className="mr-2">
+            <strong>Email:</strong> {email}  
           </span>
-          {linkedin && <a href={linkedin}>LinkedIn</a>}
-          {github && <a href={github}>Github</a>}
-          <span className="info-location">
+          {linkedin && (
+            <a href={linkedin} className="mr-2 text-blue-500 hover:underline">
+              LinkedIn
+            </a>
+          )}
+          {github && (
+            <a href={github} className="mr-2 text-blue-500 hover:underline">
+              Github
+            </a>
+          )}
+
+             <span className="mr-2 info-location">
             <strong>Location:</strong> {location}
           </span>
         </div>
-      </header>
+      </div>
 
       {/* Summary/Objective */}
       {toggle === "experienced" && summary && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">PROFESSIONAL SUMMARY</h2>
-          <p className="details-t2">{summary}</p>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            PROFESSIONAL SUMMARY
+          </h2>
+          <p className="details-t2 mt-1 text-justify text-[11px]">{summary}</p>
         </section>
       )}
 
       {toggle === "fresher" && objective && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">CAREER OBJECTIVE</h2>
-          <p className="details-t2">{objective}</p>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            CAREER OBJECTIVE
+          </h2>
+          <p className="details-t2 mt-1 text-justify text-[11px]">
+            {objective}
+          </p>
         </section>
       )}
 
-      {/* Skills */}
+
+          {/* Skills */}
       {skills.length > 0 && (
-        <section className="section-t2 skills-section">
-          <h2 className="section-title-t2">SKILLS</h2>
-          <ul>
+        <section className="section-t2 skills-section mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            SKILLS
+          </h2>
+          <ul className="grid grid-cols-2 gap-1 list-disc list-inside pl-5">
             {skills.map((skill, idx) => (
-              <li key={idx} className="info-skill">{skill}</li>
+              <li key={idx} className="text-[10px] info-skill">{skill}</li>
             ))}
           </ul>
         </section>
       )}
 
-      {/* Experience */}
+
+           {/* Experience */}
       {experience.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">EXPERIENCE</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            EXPERIENCE
+          </h2>
           {experience.map((item, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
+            <div key={idx} className="item-t2 mt-1">
+              <div className="flex justify-between items-baseline">
                 <div>
-                  <p className="info-internship">
-                    {item.company} - {item.jobTitle}, {item.location}
+                  <p className="font-semibold text-[11px] info-internship">
+                    {item.company} - {item.jobTitle} , {item.location}
                   </p>
                 </div>
-                <p className="date-range">
+                <p className="text-gray-700 text-[10px]">
                   {formatDate(item.startDate)} - {formatDate(item.endDate)}
                 </p>
               </div>
-              <ul>
+              <ul className="list-disc list-inside ml-4 mt-1 text-gray-800 leading-tight">
                 {Array.isArray(item.description)
-                  ? item.description.map((point, i) => <li key={i}>{point}</li>)
+                  ? item.description.map((point, i) => (
+                      <li key={i} className="text-[10px]">{point}</li>
+                    ))
                   : (item.description || "")
                       .split("\n")
                       .filter(Boolean)
                       .map((point, i) => (
-                        <li key={i}>{point.replace(/^\s*•\s*/, "").trim()}</li>
+                        <li key={i} className="text-[10px]">{point.replace(/^\s*•\s*/, "").trim()}</li>
                       ))}
               </ul>
             </div>
           ))}
         </section>
       )}
+
 
       {/* Education */}
       {education.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">EDUCATION</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            EDUCATION
+          </h2>
           {education.map((edu, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
+            <div key={idx} className="item-t2 mt-1">
+              <div className="flex justify-between items-baseline">
                 <div>
-                  <p className="info-capital">{edu.school}</p>
-                  <p>{edu.degree}, {edu.location}</p>
+                  <p className="font-semibold text-[11px] info-capital">{edu.school}</p>
+                  <p className="text-[10px]">{edu.degree} , {edu.location}</p>
                 </div>
-                <p className="date-range">
+                <p className="text-gray-700 text-[10px]">
                   {formatDate(edu.startDate)} - {formatDate(edu.endDate)}
                 </p>
               </div>
-              {edu.cgpa && <p>CGPA: {edu.cgpa}</p>}
+              {edu.cgpa && <p className="text-gray-700 text-[10px]">CGPA: {edu.cgpa}</p>}
             </div>
           ))}
         </section>
       )}
 
-      {/* Internships */}
+    
+
+      {/* Internship */}
       {internships.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">INTERNSHIP</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            INTERNSHIP
+          </h2>
           {internships.map((item, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
+            <div key={idx} className="item-t2 mt-1">
+              <div className="flex justify-between items-baseline">
                 <div>
-                  <p className="info-internship">
-                    {item.company} - {item.jobTitle || item.role}, {item.location}
+                  <p className="font-semibold text-[11px] info-internship">
+                    {item.company} - {item.jobTitle || item.role} , {item.location}
                   </p>
                 </div>
-                <p className="date-range">
+                <p className="text-gray-700 text-[10px]">
                   {formatDate(item.startDate)} - {formatDate(item.endDate)}
                 </p>
               </div>
-              <ul>
+              <ul className="list-disc list-inside ml-4 mt-1 text-gray-800 leading-tight">
                 {Array.isArray(item.description)
-                  ? item.description.map((point, i) => <li key={i}>{point}</li>)
+                  ? item.description.map((point, i) => (
+                      <li key={i} className="text-[10px]">{point}</li>
+                    ))
                   : (item.description || "")
                       .split("\n")
                       .filter(Boolean)
                       .map((point, i) => (
-                        <li key={i}>{point.replace(/^\s*•\s*/, "").trim()}</li>
+                        <li key={i} className="text-[10px]">{point.replace(/^\s*•\s*/, "").trim()}</li>
                       ))}
               </ul>
             </div>
@@ -162,23 +203,28 @@ const Google = forwardRef(({ data = {} }, ref) => {
         </section>
       )}
 
+
+
+
       {/* Projects */}
       {projects.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">PROJECTS</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            PROJECTS
+          </h2>
           {projects.map((proj, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
+            <div key={idx} className="item-t2 mt-1">
+              <div className="flex justify-between items-baseline">
                 <div>
-                  <p className="info-project">
+                  <p className="font-semibold text-[11px] info-project">
                     {proj.title} - {proj.tech}
                   </p>
                 </div>
-                <p className="date-range">
+                <p className="text-gray-700 text-[10px]">
                   {formatDate(proj.startDate)} - {formatDate(proj.endDate)}
                 </p>
               </div>
-              <ul>
+              <ul className="list-disc list-inside ml-4 mt-1 leading-tight">
                 {(Array.isArray(proj.description)
                   ? proj.description
                   : (proj.description || "")
@@ -187,7 +233,9 @@ const Google = forwardRef(({ data = {} }, ref) => {
                       .map((point) => point.replace(/^[-•]\s*/, ""))
                       .filter(Boolean)
                 ).map((point, i) => (
-                  <li key={i}>{point}</li>
+                  <li key={i} className="break-words text-wrap leading-tight text-[10px]">
+                    {point}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -195,17 +243,20 @@ const Google = forwardRef(({ data = {} }, ref) => {
         </section>
       )}
 
-      {/* Achievements */}
+
+      {/* Other sections */}
       {achievements.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">ACHIEVEMENTS</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            ACHIEVEMENTS
+          </h2>
           {achievements.map((ach, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
-                <p>{ach.title}</p>
-                <p className="date-range">{formatDate(ach.Date)}</p>
+            <div key={idx} className="item-t2 mt-1 text-[11px]">
+              <div className="flex justify-between items-baseline">
+                <p className="font-semibold">{ach.title}</p>
+                <p className="text-gray-700">{formatDate(ach.Date)}</p>
               </div>
-              <ul>
+              <ul className="list-disc list-inside ml-4 mt-1 leading-tight">
                 {Array.isArray(ach.description)
                   ? ach.description.map((point, i) => <li key={i}>{point}</li>)
                   : (ach.description || "")
@@ -218,42 +269,47 @@ const Google = forwardRef(({ data = {} }, ref) => {
         </section>
       )}
 
-      {/* Certifications */}
       {certifications.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">CERTIFICATIONS</h2>
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            CERTIFICATIONS
+          </h2>
           {certifications.map((cert, idx) => (
-            <div key={idx} className="item-t2">
-              <div className="item-header">
-                <p>
+            <div key={idx} className="item-t2 mt-1 text-[11px]">
+              <div className="flex justify-between items-baseline">
+                <p className="font-semibold">
                   {cert.name} - {cert.issuer}
                 </p>
-                <p className="date-range">{formatDate(cert.Date)}</p>
+                <p className="text-gray-700">{formatDate(cert.Date)}</p>
               </div>
             </div>
           ))}
         </section>
       )}
 
-      {/* Languages */}
-      {languages.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">LANGUAGES</h2>
-          <ul>
+
+       {languages.length > 0 && (
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            LANGUAGES
+          </h2>
+          <ul className="list-disc list-inside ml-4 mt-1 space-y-0.5">
             {languages.map((lang, idx) => (
-              <li key={idx} className="info-language">{lang}</li>
+              <li key={idx} className="text-[10px] info-language">{lang}</li>
             ))}
           </ul>
         </section>
       )}
 
-      {/* Interests */}
-      {interests.length > 0 && (
-        <section className="section-t2">
-          <h2 className="section-title-t2">INTERESTS</h2>
-          <ul className="info-interest">
+
+          {interests.length > 0 && (
+        <section className="section-t2 mt-3">
+          <h2 className="section-title-t2 font-semibold border-b text-[13px]">
+            INTERESTS
+          </h2>
+          <ul className="list-disc list-inside ml-4 mt-1 text-[11px] space-y-0.5 info-interest">
             {interests.map((interest, idx) => (
-              <li key={idx}>{interest}</li>
+              <li key={idx} >{interest}</li>
             ))}
           </ul>
         </section>

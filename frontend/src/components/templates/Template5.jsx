@@ -31,8 +31,17 @@ const Template5 = forwardRef(({ data={} }, ref) => {
       <div className="resume-inner">
       <header className="resume-header">
         <h1>{Name}</h1>
-        <p className="template5-contact-info">
-          {phone} • {email} • <a href={linkedin}>{linkedin}</a>
+        <h2>{jobTitle}</h2>
+        <p className="contact-info">
+          {phone && <>{phone}</>}
+          {phone && email && <> • </>}
+          {email && <>{email}</>}
+          {email && linkedin && <> • </>}
+          {linkedin && <><a href={linkedin}>{linkedin}</a></>}
+          {linkedin && github && <> • </>}
+          {github && <><a href={github}>{github}</a></>}
+          {(phone || email || linkedin || github) && location && <> • </>}
+          {location && <>{location}</>}
         </p>
       </header>
 
@@ -195,8 +204,8 @@ const Template5 = forwardRef(({ data={} }, ref) => {
       )}
 
 {languages?.length > 0 && (
-<section className="language-section">
-  <h3 className="section-title-centered">LANGUAGES</h3>
+<div className="">
+  <h2 className="section-title-centered">Languages</h2>
   <div className="language-list">
     {languages.map((lang, index) => (
       <div className="language-item" key={index}>
@@ -204,13 +213,13 @@ const Template5 = forwardRef(({ data={} }, ref) => {
       </div>
     ))}
   </div>
-</section>
+</div>
 )}
 
 
 {interests?.length > 0 && (
-  <section className="interest-section">
-    <h3 className="section-title-centered">INTERESTS</h3>
+  <div className="interest-section">
+    <h3 className="section-title-centered">Interests</h3>
     <div className="interest-list">
       {interests.map((text, index) => (
         <div key={index} className="interest-item">
@@ -218,13 +227,13 @@ const Template5 = forwardRef(({ data={} }, ref) => {
         </div>
       ))}
     </div>
-  </section>
+  </div>
 )}
 
 
 {certifications?.length>0 && (
-   <section className="certification-section">
-    <h3 className="section-title-centered">CERTIFICATIONS</h3>
+   <div className="certification-section">
+    <h3 className="section-title-centered">Certifications</h3>
     <div className="certification-list">
       {certifications.map((cert, index) => (
         <div key={index} className="certification-item">
@@ -232,7 +241,7 @@ const Template5 = forwardRef(({ data={} }, ref) => {
         </div>
       ))}
     </div>
-  </section>
+  </div>
 )}
 
   </div>      

@@ -105,7 +105,7 @@ const [textLoading, setTextLoading] = useState(false);
   // Add API functions for fetching suggestions
   const fetchInterestSuggestions = async (input) => {
     try {
-      const response = await fetch("http://localhost:5000/suggest-interests", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/suggest-interests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -125,7 +125,7 @@ const [textLoading, setTextLoading] = useState(false);
 
   const fetchLanguageSuggestions = async (input) => {
     try {
-      const response = await fetch("http://localhost:5000/suggest-languages", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/suggest-languages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -145,7 +145,7 @@ const [textLoading, setTextLoading] = useState(false);
 
   const fetchSkillSuggestions = async (input) => {
     try {
-      const response = await fetch("http://localhost:5000/suggest-skills", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/suggest-skills`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -166,7 +166,7 @@ const [textLoading, setTextLoading] = useState(false);
   const enhanceField = async (fieldType, index, currentText, context = {}) => {
     setEnhancingField({ type: fieldType, index });
     try {
-      const response = await fetch("http://localhost:5000/enhance-field", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/enhance-field`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -193,7 +193,7 @@ const [textLoading, setTextLoading] = useState(false);
     formData.append("resume", file);
 
     try {
-      const res = await fetch("http://localhost:5000/extract", {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/extract`, {
         method: "POST",
         body: formData,
       });
@@ -215,6 +215,7 @@ const [textLoading, setTextLoading] = useState(false);
         location: data.location || data.Location || "",
         linkedin: data.linkedin || "",
         github: data.github || "",
+        photo: data.photo || "",
         objective: data.objective || "",
         summary: data.summary || "",
         experience: data.experience || [],
@@ -253,7 +254,7 @@ const [textLoading, setTextLoading] = useState(false);
     }
     setTextLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/api/extract-text", {  // Assume this endpoint exists on your backend
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/extract-text`, {  // Assume this endpoint exists on your backend
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: pastedText }),
@@ -276,6 +277,7 @@ const [textLoading, setTextLoading] = useState(false);
         location: data.location || "",
         linkedin: data.linkedin || "",
         github: data.github || "",
+        photo: data.photo || "",
         objective: data.objective || "",
         summary: data.summary || "",
         experience: data.experience || [],
@@ -314,7 +316,7 @@ const [textLoading, setTextLoading] = useState(false);
   const generateCareerObjective = async () => {
     setIsGenerating(true);
     try {
-      const response = await fetch("http://localhost:5000/generate-objective", {
+      const response = await fetch(`${import.meta.env.VITE_BASE_URL}/api/generate-objective`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -843,7 +845,7 @@ const [textLoading, setTextLoading] = useState(false);
   };
 
   return (
-    <section className="space-y-1 max-w-3xl mx-auto bg-white shadow-lg p-5 rounded-xl ">
+    <section className="space-y-1 max-w-3xl mx-auto bg-white shadow-lg p-3 sm:p-4 md:p-5 rounded-xl ">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-800">Resume Builder</h1>
       </div>
@@ -901,29 +903,6 @@ const [textLoading, setTextLoading] = useState(false);
         </button>
       </div>
 
-     <div className="text-sm">
-          <a
-            href="/sample-resume.pdf" // Replace with the actual path or URL to your sample resume
-            download="sample-resume.pdf"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:bg-blue-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-50"
-            aria-label="Download a sample resume to use as a template"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-            >
-              <path
-                fillRule="evenodd"
-                d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <span className="font-medium">Download Sample Resume</span>
-          </a>
-        </div>
-
       {/* Upload Box */}
       <div className="space-y-4">
 
@@ -959,7 +938,15 @@ const [textLoading, setTextLoading] = useState(false);
   )}
 </button>
 
-        {/* <h3 className="text-lg font-semibold text-gray-700">Upload Resume</h3> */}
+        {/* Upload your existing resume - clear message for users */}
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold text-gray-800">
+            Upload your existing resume
+          </h3>
+          <p className="text-sm text-gray-600">
+            If you already have a resume, upload it here and we&apos;ll fill the form for you. Supports PDF, DOCX, or TXT.
+          </p>
+        </div>
         <div
           className={`flex items-center justify-center border border-dashed border-blue-400 rounded-md p-4 text-blue-600 bg-blue-50 hover:bg-blue-100 transition cursor-pointer ${
             uploadLoading ? "opacity-50 cursor-not-allowed" : ""
@@ -1007,7 +994,7 @@ const [textLoading, setTextLoading] = useState(false);
                   ) : (
                     <>
                       <div className="font-medium">
-                        Click or drag to upload resume
+                        Click or drag to upload your resume
                       </div>
                       <div className="text-xs text-gray-500">
                         (.pdf, .docx, .txt)
@@ -1036,7 +1023,7 @@ const [textLoading, setTextLoading] = useState(false);
         <h2 className="text-xl font-semibold text-gray-700">
           Personal Details
         </h2>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
           <div>
             <label className="block text-sm text-gray-500 mb-1">
               Full Name
@@ -1118,6 +1105,52 @@ const [textLoading, setTextLoading] = useState(false);
               placeholder="GitHub URL"
             />
           </div>
+
+          {/* Profile Photo (optional) */}
+          <div className="col-span-2">
+            <label className="block text-sm text-gray-500 mb-1">
+              Profile Photo <span className="text-gray-400 font-normal">(optional)</span>
+            </label>
+            <div className="flex items-start gap-3 flex-wrap">
+              {manualForm.photo ? (
+                <>
+                  <div className="relative">
+                    <img
+                      src={manualForm.photo}
+                      alt="Profile"
+                      className="w-24 h-24 object-cover rounded-lg border border-gray-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleFieldChange("photo", "")}
+                      className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600"
+                      title="Remove photo"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-500 self-center">Photo added. Change by uploading a new image below.</p>
+                </>
+              ) : null}
+              <label className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md text-sm text-gray-700 border border-gray-300">
+                <CloudUpload size={18} />
+                {manualForm.photo ? "Change Photo" : "Upload Photo"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => handleFieldChange("photo", reader.result || "");
+                    reader.readAsDataURL(file);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1140,7 +1173,7 @@ const [textLoading, setTextLoading] = useState(false);
                 setIsGenerating(true);
                 try {
                   const response = await fetch(
-                    "http://localhost:5000/api/generate-or-enhance-summary",
+                    `${import.meta.env.VITE_BASE_URL}/api/generate-or-enhance-summary`,
                     {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
@@ -1231,7 +1264,7 @@ const [textLoading, setTextLoading] = useState(false);
               key={index}
               className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-colors"
             >
-              <div className="grid grid-cols-2 gap-4 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
                 <div>
                   <label className="block text-sm text-gray-500 mb-1">
                     Role*
@@ -1502,7 +1535,7 @@ const [textLoading, setTextLoading] = useState(false);
             key={index}
             className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-colors"
           >
-            <div className="grid grid-cols-2 gap-4 mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
               <div>
                 <label className="block text-sm text-gray-500 mb-1">
                   Education Level*
@@ -2052,7 +2085,7 @@ const [textLoading, setTextLoading] = useState(false);
             key={index}
             className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-colors"
           >
-            <div className="grid grid-cols-2 gap-4 mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
               {/* Title */}
               <div className="col-span-2">
                 <label className="block text-sm text-gray-500 mb-1">
@@ -2325,7 +2358,7 @@ const [textLoading, setTextLoading] = useState(false);
               key={index}
               className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-colors"
             >
-              <div className="grid grid-cols-2 gap-4 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
                 <div>
                   <label className="block text-sm text-gray-500 mb-1">
                     Role*
@@ -2661,7 +2694,7 @@ const [textLoading, setTextLoading] = useState(false);
               key={index}
               className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-colors"
             >
-              <div className="grid grid-cols-2 gap-4 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
                 <div>
                   <label className="block text-sm text-gray-500 mb-1">
                     Title*
@@ -2844,7 +2877,7 @@ const [textLoading, setTextLoading] = useState(false);
               className="border border-gray-200 rounded-md p-4 relative group hover:bg-gray-50 transition-all duration-200 
              shadow-sm hover:shadow-md"
             >
-              <div className="grid grid-cols-2 gap-4 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 mb-3">
                 <div>
                   <label className="block text-sm text-gray-500 mb-1">
                     Title*

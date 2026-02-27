@@ -18,31 +18,53 @@ const CreateOrganisation = () => {
   });
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+  e.preventDefault();
+  setLoading(true);
+  setError('');
 
-    try {
-      const response = await axios.post(
-        'http://localhost:5000/api/admin/organisations',
-        formData,
-        {
-          withCredentials: true
-        }
-      );
-
-      setCredentials({
-        email: formData.hr_admin_email,
-        tempPassword: response.data.hr_admin.temp_password
-      });
-      setShowCredentialsDialog(true);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to create organisation');
-      console.error('Create organisation error:', err);
-    } finally {
-      setLoading(false);
+  try {
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token for organisation creation:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
     }
-  };
+
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/organisations`,
+      formData,
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+          'Content-Type': 'application/json'
+        }
+        // ❌ Remove withCredentials: true
+      }
+    );
+
+    console.log('✅ Organisation created successfully');
+    setCredentials({
+      email: formData.hr_admin_email,
+      tempPassword: response.data.hr_admin.temp_password
+    });
+    setShowCredentialsDialog(true);
+  } catch (err) {
+    console.error('❌ Create organisation error:', err);
+    
+    // ✅ Handle authentication errors
+    if (err.response?.status === 401) {
+      console.log('🔐 Authentication failed, clearing token');
+      localStorage.removeItem('token');
+      // Optionally redirect to login
+      // navigate('/login');
+    }
+    
+    setError(err.response?.data?.error || 'Failed to create organisation');
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleChange = (e) => {
     setFormData({

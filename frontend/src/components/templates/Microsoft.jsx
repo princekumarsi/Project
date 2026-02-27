@@ -16,6 +16,7 @@ const Microsoft = forwardRef(({ data = {} }, ref) => {
     email = "example@example.com",
     phone = "(555) 555-5555",
     location = "Inglewood, CA 90306",
+    photo,
     objective = "",
     summary = "Empathetic nurse practitioner focused on providing quality care...",
     experience = [],
@@ -37,17 +38,46 @@ const Microsoft = forwardRef(({ data = {} }, ref) => {
   return (
     <div ref={ref} className="resume-containerr">
       <header className="resume-header">
-        <h1>{Name}</h1>
-        <p>
-          <span>♦</span>
-          <span className="info">{phone}</span>
-          <span>♦</span>
-          <span className="info">{email}</span>
-          <span>♦</span>
-          <span className="info">{linkedin}</span>
-          <span>♦</span>
-          <span className="info-location">{location}</span>
+        <div className="resume-header-inner" style={{ display: "flex", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
+          {photo && (
+            <img src={photo} alt="" className="resume-profile-photo" style={{ width: "80px", height: "80px", objectFit: "cover", borderRadius: "8px", flexShrink: 0 }} />
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h1>{Name}</h1>
+            <p>
+          {phone && (
+            <>
+              <span>♦</span>
+              <span className="info">{phone}</span>
+            </>
+          )}
+          {email && (
+            <>
+              <span>♦</span>
+              <span className="info">{email}</span>
+            </>
+          )}
+          {linkedin && (
+            <>
+              <span>♦</span>
+              <span className="info">{linkedin}</span>
+            </>
+          )}
+          {github && (
+            <>
+              <span>♦</span>
+              <span className="info">{github}</span>
+            </>
+          )}
+          {location && (
+            <>
+              <span>♦</span>
+              <span className="info-location">{location}</span>
+            </>
+          )}
         </p>
+          </div>
+        </div>
       </header>
 
       {toggle === "fresher" && objective && (
@@ -240,18 +270,18 @@ const Microsoft = forwardRef(({ data = {} }, ref) => {
                 <span className="date-right">{formatDate(ach.Date)}</span>
               </div>
               <ul className="achievement-item ul">
-                {(ach.description || "")
-                  .split("\n")
-                  .map(line => line.trim())
-                  .filter(Boolean)
-                  .map((point, i) => (
-                    <li key={i}>{point.replace(/^\s*•\s*/, "").trim()}</li>
-                  ))}
+               {Array.isArray(ach.description)
+                  ? ach.description.map((point, i) => <li key={i}>{point}</li>)
+                  : (ach.description || "")
+                      .split("\n")
+                      .filter(Boolean)
+                      .map((point, i) => <li key={i}>{point.replace(/^\s*•\s*/, "").trim()}</li>)}
               </ul>
             </div>
           ))}
         </section>
       )}
+
 
       {interests?.length > 0 && (
         <section>

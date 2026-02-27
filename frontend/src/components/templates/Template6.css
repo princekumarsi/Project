@@ -129,11 +129,14 @@ body{
 
 .template6-experience ul {
   margin: 0;
+  list-style-type: disc;
+  padding-left: 20px;
 }
 
 .template6-experience li {
   font-size: 12px;
   margin-bottom: 4px;
+  list-style-type: disc;
 }
 
 /* SKILLS */
@@ -186,6 +189,12 @@ body{
 
 .template6-achievement-desc {
   font-size: 12px;
+  list-style-type: disc;
+  padding-left: 20px;
+}
+
+.template6-achievement-desc li {
+  list-style-type: disc;
 }
                                    
 @media print {

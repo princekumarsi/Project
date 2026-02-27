@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const backendUrl = 'http://localhost:5000';
+const backendUrl = import.meta.env.VITE_BASE_URL;
 
 const JDInput = () => {
   const navigate = useNavigate();

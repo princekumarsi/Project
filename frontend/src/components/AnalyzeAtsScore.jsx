@@ -103,7 +103,7 @@ const AnalyzeAtsScore = () => {
 
     try {
       const analysisRes = await fetch(
-        "http://localhost:5000/api/analyze_resume",
+        `${import.meta.env.VITE_BASE_URL}/api/analyze_resume`,
         { method: "POST", body: formData }
       );
       const analysisData = await analysisRes.json();
@@ -116,7 +116,7 @@ const AnalyzeAtsScore = () => {
         addScoreToHistory(analysisData.overall_score);
 
         const gapsRes = await fetch(
-          "http://localhost:5000/api/get_keyword_gaps",
+          `${import.meta.env.VITE_BASE_URL}/api/get_keyword_gaps`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -144,7 +144,7 @@ const AnalyzeAtsScore = () => {
   const handleGenerateQuestions = async () => {
     setError(null);
     try {
-      const res = await fetch("http://localhost:5000/api/generate_questions", {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/generate_questions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -178,7 +178,7 @@ const AnalyzeAtsScore = () => {
         setIsLoading(false);
         return;
       }
-      const res = await fetch("http://localhost:5000/api/optimize_resume", {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/optimize_resume`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -218,7 +218,7 @@ const AnalyzeAtsScore = () => {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/analyze_resume", {
+      const res = await fetch(`${import.meta.env.VITE_BASE_URL}/api/analyze_resume`, {
         method: "POST",
         body: formData,
       });
@@ -270,7 +270,7 @@ const AnalyzeAtsScore = () => {
 
     try {
       const res = await fetch(
-        "http://localhost:5000/api/parse_final_resume_to_json",
+        `${import.meta.env.VITE_BASE_URL}/api/parse_final_resume_to_json`,
         {
           method: "POST",
           body: formData,
@@ -350,7 +350,7 @@ const AnalyzeAtsScore = () => {
     };
 
     return (
-      <div className="w-full bg-white py-4 px-6 border-b">
+      <div className="w-full bg-white py-3 px-3 sm:px-4 md:px-6 border-b">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
             <h2 className="text-xl font-bold text-gray-800 sm:mr-4">Resume Analysis</h2>
@@ -490,7 +490,7 @@ const AnalyzeAtsScore = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
       {currentStep !== "INITIAL_UPLOAD" && <ProgressIndicator />}
       {renderStep()}
       <NavigationControls />

@@ -1,0 +1,162 @@
+/* Template14 - Executive style with horizontal dividers */
+.template14-resume {
+  width: 170mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: white;
+  font-family: 'Times New Roman', serif;
+  color: #1a1a1a;
+}
+
+.resume-inner {
+  padding: 10mm;
+  box-sizing: border-box;
+}
+
+/* Header */
+.template14-header {
+  border-bottom: 4px double #1a1a1a;
+  padding-bottom: 4mm;
+  margin-bottom: 5mm;
+}
+
+.template14-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.template14-name {
+  font-size: 24pt;
+  font-weight: bold;
+  margin: 0 0 2mm 0;
+  text-transform: uppercase;
+  letter-spacing: 1.5pt;
+}
+
+.template14-job-title {
+  font-size: 12pt;
+  margin: 0;
+  font-style: italic;
+  color: #4b5563;
+}
+
+.template14-contact {
+  text-align: right;
+  font-size: 9pt;
+  color: #4b5563;
+}
+
+.template14-contact-item {
+  margin-bottom: 1mm;
+}
+
+/* Sections */
+.template14-section {
+  margin-bottom: 5mm;
+  page-break-inside: avoid;
+}
+
+.template14-section-title {
+  margin: 0 0 2mm 0;
+  border-bottom: 1px solid #1a1a1a;
+  padding-bottom: 1mm;
+}
+
+.template14-title-text {
+  font-size: 12pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #1a1a1a;
+  letter-spacing: 1pt;
+}
+
+.template14-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 0 0 3mm 0;
+}
+
+/* Items */
+.template14-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template14-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2mm;
+}
+
+.template14-item-title {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.template14-item-company {
+  font-size: 10pt;
+  color: #4b5563;
+  font-weight: normal;
+}
+
+.template14-item-location {
+  font-size: 10pt;
+  color: #6b7280;
+  font-weight: normal;
+}
+
+.template14-item-date {
+  font-size: 9pt;
+  color: #6b7280;
+  white-space: nowrap;
+  margin-left: 3mm;
+}
+
+.template14-text {
+  font-size: 10pt;
+  line-height: 1.3;
+  color: #374151;
+  margin: 0;
+  text-align: justify;
+}
+
+/* Lists */
+.template14-list {
+  list-style-type: disc !important;
+  padding-left: 20px !important;
+  margin: 2mm 0 0 0;
+}
+
+.template14-list li {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  color: #374151;
+  list-style-type: disc !important;
+  display: list-item !important;
+}
+
+.template14-skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+}
+
+/* Print */
+@media print {
+  .template14-resume {
+    width: 100%;
+    min-height: 100vh;
+  }
+  
+  .template14-section {
+    page-break-inside: avoid;
+  }
+  
+  .template14-item {
+    page-break-inside: avoid;
+  }
+}

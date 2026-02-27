@@ -6,19 +6,13 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    cors: true
+    host: '0.0.0.0',  // ✅ Add this - allows external connections
+    port: 3000,       // ✅ Add explicit port
+    allowedHosts: ['resumaze.zsapiens.com', 'localhost'],
+    hmr: {
+      clientPort: 3000,  // ✅ Important for WebSocket connections from external devices
+    }
   },
-  // Add CSP configuration
-  contentSecurityPolicy: {
-    "script-src": [
-      "'self'",
-      "'unsafe-inline'",
-      "'unsafe-eval'",
-      "https://apis.google.com",
-      "https://www.gstatic.com",
-    ],
-    "connect-src": ["'self'", "https://accounts.google.com"],
-    "frame-src": ["'self'", "https://accounts.google.com"],
-    "style-src": ["'self'", "'unsafe-inline'"],
-  },
+  // Remove the contentSecurityPolicy - it's not valid in Vite config
+  // CSP should be set in your Flask backend or HTML meta tags
 });

@@ -97,16 +97,18 @@
     min-width: 120px; /* Ensure enough space for dates */
 }
 
-/* Skills Grid */
-.template7-skills-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3px;
+/* Skills List */
+.template7-skills-list {
+    list-style-type: disc !important;
+    padding-left: 20px;
+    margin: 8px 0 0 0;
 }
 
 .template7-skill-item {
-    text-align: center;
     font-size: 11px;
+    margin-bottom: 4px;
+    list-style-type: disc !important;
+    display: list-item;
 }
 
 .template7-skill-item span {
@@ -158,17 +160,19 @@
 }
 
 .template7-description-list {
-    list-style-type: disc;
+    list-style-type: disc !important;
     list-style-position: outside;
     color: #374151;
     font-size: 12px;
     line-height: 1.5;
-    padding-left: 16px;
+    padding-left: 20px;
     margin: 8px 0 0 0;
 }
 
 .template7-description-list li {
     margin-bottom: 4px;
+    list-style-type: disc !important;
+    display: list-item;
 }
 
 /* Projects Styles */
@@ -274,10 +278,19 @@
 }
 
 /* Interests */
-.template7-interests {
+.template7-interests-list {
+    list-style-type: disc !important;
+    padding-left: 20px;
+    margin: 8px 0 0 0;
+}
+
+.template7-interest-item {
     color: #374151;
     line-height: 1.5;
     font-size: 12px;
+    margin-bottom: 4px;
+    list-style-type: disc !important;
+    display: list-item;
 }
 
 /* Achievements Styles */
@@ -302,9 +315,19 @@
 }
 
 .template7-achievement-description {
+    list-style-type: disc !important;
+    list-style-position: outside;
     color: #374151;
     line-height: 1.5;
     font-size: 12px;
+    padding-left: 20px;
+    margin: 8px 0 0 0;
+}
+
+.template7-achievement-description li {
+    margin-bottom: 4px;
+    list-style-type: disc !important;
+    display: list-item;
 }
 
 /* PDF Specific Fixes */

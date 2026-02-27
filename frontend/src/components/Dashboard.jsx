@@ -19,6 +19,14 @@ import Microsoft from "./templates/Microsoft";
 import Template4 from "./templates/Template4";
 import Template5 from "./templates/Template5";
 import Template6 from "./templates/Template6";
+import Template7 from "./templates/Template7";
+import Template8 from "./templates/Template8";
+import Template9 from "./templates/Template9";
+import Template10 from "./templates/Template10";
+import Template11 from "./templates/Template11";
+import Template12 from "./templates/Template12";
+import Template13 from "./templates/Template13";
+import Template14 from "./templates/Template14";
 
 const Dashboard = () => {
   const [editingResumeId, setEditingResumeId] = useState(null);
@@ -39,11 +47,24 @@ const Dashboard = () => {
   const handleSaveTitle = async (resumeId) => {
     console.log(`Saving title for resume ID: ${resumeId}`, { newTitle });
     try {
-      await axios.put(
-        `http://localhost:5000/update-title/${resumeId}`,
-        { title: newTitle },
-        { withCredentials: true }
-      );
+      const token = localStorage.getItem('token');
+console.log('🔑 Token for update title:', token ? 'Found' : 'Not found');
+
+if (!token) {
+  throw new Error('No authentication token found. Please login again.');
+}
+
+await axios.put(
+  `${import.meta.env.VITE_BASE_URL}/api/update-title/${resumeId}`,
+  { title: newTitle },
+  {
+    headers: {
+      'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+      'Content-Type': 'application/json'
+    }
+    // ❌ Remove withCredentials: true
+  }
+);
       setResumes(
         resumes.map((resume) =>
           resume._id === resumeId ? { ...resume, title: newTitle } : resume
@@ -85,7 +106,9 @@ const Dashboard = () => {
 
   const renderPreview = (templateId, data) => {
     const props = { data };
+
     switch (templateId) {
+      // Core/base templates
       case "google":
         return <Google {...props} />;
       case "meta":
@@ -93,11 +116,50 @@ const Dashboard = () => {
       case "microsoft":
         return <Microsoft {...props} />;
       case "template4":
-        return <Template4 {...props}/>
+        return <Template4 {...props} />;
       case "template5":
-        return <Template5 {...props}/>
+        return <Template5 {...props} />;
       case "template6":
-        return <Template6 {...props}/>
+        return <Template6 {...props} />;
+      case "template7":
+        return <Template7 {...props} />;
+      case "template8":
+        return <Template8 {...props} />;
+      case "template9":
+        return <Template9 {...props} />;
+      case "template10":
+        return <Template10 {...props} />;
+      case "template11":
+        return <Template11 {...props} />;
+      case "template12":
+        return <Template12 {...props} />;
+      case "template13":
+        return <Template13 {...props} />;
+      case "template14":
+        return <Template14 {...props} />;
+
+      // New marketing aliases that reuse base templates
+      case "orbit":
+        return <Google {...props} />;        // Orbit uses Google layout
+      case "celestial":
+      case "galaxy":
+        return <Template8 {...props} />;     // Celestial/Galaxy use Template8
+      case "solstice":
+        return <Template9 {...props} />;     // Solstice uses Template9
+      case "aether":
+        return <Template10 {...props} />;    // Aether uses Template10
+      case "zenith":
+        return <Template12 {...props} />;    // Zenith uses Template12
+      case "astral":
+        return <Microsoft {...props} />;     // Astral uses Microsoft
+      case "starburst":
+        return <Template14 {...props} />;    // Starburst uses Template14
+      case "comet":
+      case "astralis":
+        return <Template13 {...props} />;    // Comet/Astralis use Template13
+      case "eclipse":
+        return <Template7 {...props} />;     // Eclipse uses Template7
+
       default:
         return (
           <div className="text-center text-gray-500 py-10 px-4">
@@ -111,33 +173,76 @@ const Dashboard = () => {
 
   const fetchUserData = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:5000/api/auth/validate",
-        {
-          withCredentials: true,
-        }
-      );
-      setUser(response.data.user);
-    } catch (err) {
-      console.error("Failed to validate user:", err);
+    // ✅ Get token from localStorage first
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      console.log('❌ No token found');
       navigate("/login");
+      return;
     }
-  };
+
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/validate`,
+      {}, // ✅ Empty request body
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`, // ✅ Token in header
+          'Content-Type': 'application/json'
+        }
+        // ❌ No withCredentials: true (we're using headers now)
+      }
+    );
+    
+    console.log('✅ User validated:', response.data.user);
+    setUser(response.data.user);
+    
+  } catch (err) {
+    console.error("❌ Failed to validate user:", err);
+    
+    // Clear invalid token
+    localStorage.removeItem('token');
+    navigate("/login");
+  }
+};
 
   const fetchResumes = async () => {
-    setLoadingResumes(true);
-    try {
-      const response = await axios.get("http://localhost:5000/my-resumes", {
-        withCredentials: true,
-      });
-      setResumes(response.data.resumes || []);
-    } catch (err) {
-      console.error("Failed to fetch resumes:", err);
-      setResumes([]);
-    } finally {
-      setLoadingResumes(false);
+  setLoadingResumes(true);
+  try {
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token for fetchResumes:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
     }
-  };
+
+    const response = await axios.get(`${import.meta.env.VITE_BASE_URL}/api/my-resumes`, {
+      headers: {
+        'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+        'Content-Type': 'application/json'
+      }
+      // ❌ Remove withCredentials: true
+    });
+    
+    console.log('✅ Resumes fetched successfully:', response.data.resumes?.length || 0);
+    setResumes(response.data.resumes || []);
+  } catch (err) {
+    console.error("❌ Failed to fetch resumes:", err);
+    
+    // ✅ Handle authentication errors
+    // if (err.response?.status === 401) {
+      // console.log('🔐 Authentication failed, clearing token');
+      // localStorage.removeItem('token');
+      // Optionally redirect to login
+      // navigate('/login');
+    // }
+    
+    setResumes([]);
+  } finally {
+    setLoadingResumes(false);
+  }
+};
 
   const handleCreateNew = () => {
     console.log("Action: Navigate to create new resume.");
@@ -169,19 +274,42 @@ const Dashboard = () => {
   };
 
   const handleDelete = async (resumeId) => {
-    if (!window.confirm("Are you sure you want to delete this resume?")) return;
+  if (!window.confirm("Are you sure you want to delete this resume?")) return;
 
-    try {
-      await axios.delete(`http://localhost:5000/delete_resume/${resumeId}`, {
-        withCredentials: true,
-      });
-      alert("Resume deleted!");
-      setResumes(resumes.filter((r) => r._id !== resumeId));
-    } catch (err) {
-      console.error("Delete failed:", err);
-      alert("Failed to delete resume");
+  try {
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token for delete:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
     }
-  };
+
+    await axios.delete(`${import.meta.env.VITE_BASE_URL}/api/delete_resume/${resumeId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+        'Content-Type': 'application/json'
+      }
+      // ❌ Remove withCredentials: true
+    });
+    
+    console.log('✅ Resume deleted successfully');
+    alert("Resume deleted!");
+    setResumes(resumes.filter((r) => r._id !== resumeId));
+  } catch (err) {
+    console.error("❌ Delete failed:", err);
+    
+    // ✅ Handle authentication errors
+    if (err.response?.status === 401) {
+      console.log('🔐 Authentication failed, clearing token');
+      localStorage.removeItem('token');
+      // Optionally redirect to login
+      // navigate('/login');
+    }
+    
+    alert("Failed to delete resume");
+  }
+};
 
   useEffect(() => {
     fetchUserData();
@@ -279,7 +407,7 @@ const Dashboard = () => {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 lg:gap-8">
               {resumes.map((resume) => {
                 const previewScale = 0.35;
                 const previewHeight = 200;

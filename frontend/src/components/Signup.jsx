@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
+import useAuthStore from '../store/useAuthStore';
 import GoogleSignInButton from '../components/GoogleSignIn/GoogleSignInButton'; 
 
 const Signup = () => {
@@ -12,6 +13,11 @@ const Signup = () => {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false); // New loading state
   const navigate = useNavigate();
+  const { setAuth } = useAuthStore();
+
+  const baseUrl = import.meta.env.VITE_BASE_URL;
+console.log('Base URL from env:', baseUrl); // Should log 'http://localhost:5051'
+// console.log('Full URL to post:', `${baseUrl}/api/auth/register`); // Check if this looks right
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,7 +25,7 @@ const Signup = () => {
     setSuccess(false); // Clear success message
     setLoading(true); // Set loading to true
     try {
-      await axios.post('http://localhost:5000/api/auth/register', {
+      await axios.post(`${import.meta.env.VITE_BASE_URL}/api/register`, {
         username,
         email,
         password,
@@ -60,16 +66,16 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-200 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-200 p-3 sm:p-4 md:p-6">
       <motion.div
-        className="w-full max-w-lg px-6 py-8 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-white/30 space-y-8"
+        className="w-full max-w-md md:max-w-lg px-4 sm:px-6 py-6 md:py-8 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-white/30 space-y-6 md:space-y-8"
         variants={formVariants}
         initial="hidden"
         animate="visible"
       >
         <div className="text-center">
           <motion.h2
-            className="text-4xl font-extrabold text-gray-900 leading-tight"
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight"
             variants={{ hidden: { opacity: 0, scale: 0.8 }, visible: { opacity: 1, scale: 1, transition: { delay: 0.2, duration: 0.6 } } }}
           >
             Create Your Account
@@ -251,10 +257,10 @@ const Signup = () => {
           <p className="text-gray-600">Or sign up with</p>
           <GoogleSignInButton
             onSuccess={(user) => {
-              // No immediate redirect; let the user log in or handle differently
+              // Google signup/login works the same - backend handles both
               setError(''); // Clear errors on success
-              setSuccess(true); // Show success message
-              setTimeout(() => navigate('/login'), 2000); // Redirect to login
+              setAuth(true, user); // Set auth state (same as login)
+              navigate('/dashboard'); // Navigate to dashboard immediately
             }}
             onError={(errorMsg) => setError(errorMsg)} // Handle errors
           />

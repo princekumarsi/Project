@@ -1,0 +1,30 @@
+# Frontend (Vite / React)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# Backend (Python / Flask)
+backend/venv/
+backend/__pycache__/
+backend/.env
+backend/*.pyc
+backend/*.pyo
+backend/*.pyd
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated / uploads
+**/uploads/
+**/pdfs/
+*.pdf
+*.docx
+*.tmp
+

@@ -1,5 +1,6 @@
 import os
 import docx
+import re
 from io import BytesIO
 from flask import Blueprint, request, jsonify, send_file, current_app
 # We will use your find_and_replace_in_doc function
@@ -74,25 +75,40 @@ def optimize_resume_route():
     prompt = f"""
 CRITICAL INSTRUCTION: YOU MUST RETURN ONLY VALID JSON. DO NOT INCLUDE ANY OTHER TEXT, ANALYSIS, OR EXPLANATIONS.
 
-Analyze this resume against the job description and return ONLY a JSON object with this exact structure:
+You are optimizing a resume based on user-provided answers to targeted questions. Your optimizations MUST directly incorporate information from the candidate's answers to improve the ATS score.
+
+CURRENT RESUME SCORE: {old_score}/100
+TARGET: Improve score by incorporating candidate answers into the resume.
+
+OPTIMIZATION STRATEGY:
+1. Extract key information from candidate answers (skills, achievements, metrics, experience)
+2. Add missing skills from answers to the Skills section
+3. Enhance existing bullet points with quantifiable achievements from answers
+4. Add new relevant bullet points based on answer content
+5. Replace generic statements with specific, quantified achievements from answers
+
+CRITICAL RULES:
+- ALL changes MUST be based on information provided in CANDIDATE ANSWERS
+- Do NOT invent or assume information not in the answers
+- Skills added must be mentioned in candidate answers
+- Bullet points must reflect actual achievements/metrics from answers
+- Enhancements must be relevant to the job description
+- Maintain professional tone and ATS-friendly format
+
+Return ONLY a JSON object with this exact structure:
 
 {json.dumps(json_structure, indent=2)}
 
 JOB DESCRIPTION:
 {jd_text}
 
-CANDIDATE ANSWERS:
+CANDIDATE ANSWERS (USE THIS INFORMATION FOR ALL OPTIMIZATIONS):
 {"".join(formatted_answers)}
 
-RESUME CONTENT:
+RESUME CONTENT (CURRENT VERSION):
 {original_resume_text[:12000]}
 
-ANALYSIS RULES:
-1. Tailoring Score (35% weight): Match JD requirements against resume content
-2. Content Score (20% weight): Evaluate relevance and evidence for JD requirements  
-3. Format Score (15% weight): Check ATS compatibility and professional layout
-4. Sections Score (15% weight): Verify essential sections are present
-5. Style Score (15% weight): Assess language quality and professionalism
+REMEMBER: Every skill, bullet point, and enhancement you suggest MUST be traceable to the CANDIDATE ANSWERS above. Do not add generic content.
 
 RETURN ONLY JSON. NO OTHER TEXT.
 """
@@ -179,6 +195,23 @@ RETURN ONLY JSON. NO OTHER TEXT.
         
         if not skills_to_add and not project_enhancements and not bullet_changes:
             return jsonify({"error": "The AI could not generate any optimizations."}), 400
+
+        # Validate that optimizations are based on user answers
+        all_answers_text = " ".join([a.strip() for a in answers.values() if a.strip()]).lower()
+        validation_warnings = []
+        
+        # Check if skills to add are mentioned in answers
+        for skill in skills_to_add:
+            skill_lower = skill.lower()
+            if skill_lower not in all_answers_text and not any(word in all_answers_text for word in skill_lower.split() if len(word) > 3):
+                validation_warnings.append(f"Skill '{skill}' may not be directly from user answers")
+        
+        # Log validation warnings but don't block (AI might use synonyms)
+        if validation_warnings:
+            current_app.logger.warning(f"Optimization validation warnings: {validation_warnings}")
+        
+        # Log what changes will be made
+        current_app.logger.info(f"Optimization changes: {len(skills_to_add)} skills, {len(project_enhancements)} enhancements, {len(bullet_changes)} bullet changes")
 
         modified_doc = docx.Document(file_path)
         

@@ -21,19 +21,44 @@ const AdminDashboard = () => {
   }, []);
 
   const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      const response = await axios.get('http://localhost:5000/api/admin/dashboard/stats', {
-        withCredentials: true
-      });
-      setStats(response.data.stats);
-      setRecentOrgs(response.data.recent_organisations || []);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Failed to load dashboard');
-    } finally {
-      setLoading(false);
+  try {
+    setLoading(true);
+    
+    // ✅ Get token from localStorage
+    const token = localStorage.getItem('token');
+    console.log('🔑 Token for dashboard:', token ? 'Found' : 'Not found');
+    
+    if (!token) {
+      throw new Error('No authentication token found. Please login again.');
     }
-  };
+
+    const response = await axios.get(`${import.meta.env.VITE_BASE_URL}/api/dashboard/stats`, {
+      headers: {
+        'Authorization': `Bearer ${token}`, // ✅ Use Authorization header
+        'Content-Type': 'application/json'
+      }
+      // ❌ Remove withCredentials: true
+    });
+    
+    console.log('✅ Dashboard data fetched successfully');
+    setStats(response.data.stats);
+    setRecentOrgs(response.data.recent_organisations || []);
+  } catch (err) {
+    console.error('❌ Failed to load dashboard:', err);
+    
+    // ✅ Handle authentication errors
+    if (err.response?.status === 401) {
+      console.log('🔐 Authentication failed, clearing token');
+      localStorage.removeItem('token');
+      // Optionally redirect to login
+      // navigate('/login');
+    }
+    
+    setError(err.response?.data?.error || 'Failed to load dashboard');
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (loading) {
     return (

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 const useAuthStore = create((set,get) => ({
-  isAuthenticated: false,
+  isAuthenticated: !!localStorage.getItem('token'), // Check token on init
   user: null,
   loading: false,
 

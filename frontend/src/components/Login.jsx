@@ -13,31 +13,46 @@ const Login = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError(''); // Clear previous errors
-    setLoading(true); // Set loading to true when submitting
-    try {
-      const response = await axios.post(
-        'http://localhost:5000/api/auth/login',
-        { email, password },
-        { withCredentials: true }
-      );
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError('');
+  setLoading(true);
+  try {
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/login`,
+      { email, password },
+      { withCredentials: true }
+    );
 
-      console.log('Login response:', response.data);
-      console.log('User organisation data:', response.data.user);
-
+    console.log('🔐 Full login response:', response);
+    console.log('📦 Response data:', response.data);
+    console.log('🔑 Token in response?', 'token' in response.data);
+    console.log('🔑 Token value:', response.data.token);
+    
+    // Check if token exists in response
+    if (response.data.token) {
+      localStorage.setItem('token', response.data.token);
+      console.log('✅ Token stored in localStorage');
       
-      setAuth(true, response.data.user);
-      navigate('/dashboard');
-    } catch (err) {
-      const errorMessage = err.response?.data?.error || err.message || 'An unexpected error occurred.';
-      setError(errorMessage);
-    } finally {
-      setLoading(false); // Reset loading state after request completes
+      // Verify it was stored
+      const storedToken = localStorage.getItem('token');
+      console.log('✅ Token retrieved from localStorage:', storedToken);
+    } else {
+      console.log('❌ No token in response!');
+      console.log('Available keys:', Object.keys(response.data));
+      throw new Error('No token received from server');
     }
-  };
-
+    
+    setAuth(true, response.data.user);
+    navigate('/dashboard');
+  } catch (err) {
+    const errorMessage = err.response?.data?.error || err.message || 'An unexpected error occurred.';
+    setError(errorMessage);
+    console.error('❌ Login error:', err);
+  } finally {
+    setLoading(false);
+  }
+};
   // Framer Motion variants for animations
   const formVariants = {
     hidden: { opacity: 0, y: 50 },
@@ -66,16 +81,16 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-200 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-200 p-3 sm:p-4 md:p-6">
       <motion.div
-        className="w-full max-w-sm px-6 py-8 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-white/30 space-y-8"
+        className="w-full max-w-sm md:max-w-md px-4 sm:px-6 py-6 md:py-8 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-white/30 space-y-6 md:space-y-8"
         variants={formVariants}
         initial="hidden"
         animate="visible"
       >
         <div className="text-center">
           <motion.h2
-            className="text-4xl font-extrabold text-gray-900 leading-tight"
+            className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight"
             variants={{ hidden: { opacity: 0, scale: 0.8 }, visible: { opacity: 1, scale: 1, transition: { delay: 0.2, duration: 0.6 } } }}
           >
             Welcome Back

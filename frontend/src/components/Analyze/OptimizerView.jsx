@@ -27,16 +27,11 @@ const OptimizerView = ({
 
     {/* Right Section (Full width on mobile, shifted on desktop) */}
     <div className="flex-1 flex flex-col overflow-hidden w-full md:ml-0 md:w-3/5 lg:w-2/3">
-      <header className="shrink-0 text-center space-y-2 bg-slate-50 text-black py-4 px-6  border-gray-700">
+      <header className="shrink-0 text-center space-y-2 bg-slate-50 text-black py-4 px-6 border-gray-700">
         <p className="text-xl font-extrabold text-white bg-black tracking-tight">
           <Sparkles className="inline-block w-6 h-6 text-purple-400 mr-2 animate-pulse" />
-          {/* Resume Optimizer */}
           Answer a few focused questions to enhance your resume.
         </p>
-        {/* <p className="text-black text-sm max-w-lg mx-auto">
-          Answer a few focused questions to transform your experience into
-          strong, results-driven resume points.
-        </p> */}
       </header>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50">
@@ -47,12 +42,13 @@ const OptimizerView = ({
               <span>{q.question}</span>
             </label>
             
-                        <input
-              type="text"
+            {/* ✅ Changed from input to textarea */}
+            <textarea
               value={answers[q.question] || ""}
               onChange={(e) => setAnswer(q.question, e.target.value)}
-              className="w-full p-3 bg-slate-50 text-black border border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-300"
-              placeholder={ "For example: "+q.example || "Your specific, quantifiable answer..."}
+              className="w-full p-3 bg-slate-50 text-black border border-gray-700 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-300 resize-y min-h-[100px]"
+              placeholder={"For example: " + q.example || "Your specific, quantifiable answer..."}
+              rows={4}
             />
           </div>
         ))}

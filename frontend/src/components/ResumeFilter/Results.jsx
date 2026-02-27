@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
-const backendUrl = 'http://localhost:5000';
+const backendUrl = import.meta.env.VITE_BASE_URL;
 
 const Results = () => {
   const { jdId } = useParams();

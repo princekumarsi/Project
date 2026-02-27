@@ -32,6 +32,7 @@ const Meta = forwardRef(({ data = {} }, ref) => {
     email,
     phone,
     location,
+    photo,
     linkedin,
     github,
     summary,
@@ -52,8 +53,13 @@ const Meta = forwardRef(({ data = {} }, ref) => {
       {/* Header */}
       <div className="resume-inner">
       <header className="meta-header">
-        <h1 className="meta-name">{Name}</h1>
-        <div className="meta-contact">
+        <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem", flexWrap: "wrap" }}>
+          {photo && (
+            <img src={photo} alt="" style={{ width: "72px", height: "72px", objectFit: "cover", borderRadius: "8px", flexShrink: 0 }} />
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <h1 className="meta-name">{Name}</h1>
+            <div className="meta-contact">
           {phone && <span>{phone}</span>} | 
           {email && <span>{email}</span>} | 
           {location && <span className="info-location">{location}</span>}
@@ -69,6 +75,8 @@ const Meta = forwardRef(({ data = {} }, ref) => {
               GitHub
             </a>
           )}
+            </div>
+          </div>
         </div>
       </header>
       <hr />
@@ -164,13 +172,17 @@ const Meta = forwardRef(({ data = {} }, ref) => {
                 </strong>
               </div>
               <ul className="meta-bullets">
-                {(item.description || "")
-                  .split("\n")
-                  .map((point) => point.trim())
-                  .filter(Boolean)
-                  .map((point, j) => (
-                    <li key={j}>{point.replace(/^\s*•\s*/, "").trim()}</li>
-                  ))}
+                {Array.isArray(item.description)
+                  ? item.description.map((point, j) => (
+                      <li key={j}>{point.trim()}</li>
+                    ))
+                  : (item.description || "")
+                      .split("\n")
+                      .map((point) => point.trim())
+                      .filter(Boolean)
+                      .map((point, j) => (
+                        <li key={j}>{point.replace(/^\s*•\s*/, "").trim()}</li>
+                      ))}
               </ul>
             </div>
           ))}
@@ -212,20 +224,19 @@ const Meta = forwardRef(({ data = {} }, ref) => {
         </section>
       )}
 
-      {achievements?.length > 0 && (
+        {achievements?.length > 0 && (
         <section className="meta-section">
           <h2 className="meta-section-heading">ACHIEVEMENTS</h2>
           {achievements.map((ach, i) => (
             <div key={i} className="meta-item">
               <strong>{ach.title}</strong>
               <ul className="meta-bullets">
-                {(ach.description || "")
-                  .split("\n")
-                  .map((point, j) => point.trim())
-                  .filter(Boolean)
-                  .map((point, j) => (
-                    <li key={j}>{point.replace(/^\s*•\s*/, "").trim()}</li>
-                  ))}
+                 {Array.isArray(ach.description)
+                  ? ach.description.map((point, i) => <li key={i}>{point}</li>)
+                  : (ach.description || "")
+                      .split("\n")
+                      .filter(Boolean)
+                      .map((point, i) => <li key={i}>{point.replace(/^\s*•\s*/, "").trim()}</li>)}
               </ul>
             </div>
           ))}

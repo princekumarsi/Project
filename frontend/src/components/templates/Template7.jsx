@@ -85,13 +85,13 @@ const Template7 = forwardRef(({ data = {} }, ref) => {
         {skills.length > 0 && (
           <div className="template7-section">
             <h3 className="template7-section-title">SKILLS</h3>
-            <div className="template7-skills-grid">
+            <ul className="template7-skills-list">
               {skills.map((skill, index) => (
-                <div key={index} className="template7-skill-item">
+                <li key={index} className="template7-skill-item">
                   <span>{skill}</span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
@@ -238,9 +238,11 @@ const Template7 = forwardRef(({ data = {} }, ref) => {
         {interests.length > 0 && (
           <div className="template7-section">
             <h3 className="template7-section-title">INTERESTS</h3>
-            <p className="template7-interests">
-              {interests.join(', ')}
-            </p>
+            <ul className="template7-interests-list">
+              {interests.map((interest, index) => (
+                <li key={index} className="template7-interest-item">{interest}</li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -253,7 +255,7 @@ const Template7 = forwardRef(({ data = {} }, ref) => {
                 <div key={index} className="template7-achievement-item">
                   <h4 className="template7-achievement-title">{achievement.title}</h4>
                   {achievement.description && (
-                    <div className="template7-achievement-description">
+                    <ul className="template7-achievement-description">
                       {Array.isArray(achievement.description)
                         ? achievement.description.map(
                             (point, idx) => point && <li key={idx}>{point}</li>
@@ -266,7 +268,7 @@ const Template7 = forwardRef(({ data = {} }, ref) => {
                                 {point.replace(/^\s*•\s*/, "").trim()}
                               </li>
                             ))}
-                    </div>
+                    </ul>
                   )}
                 </div>
               ))}

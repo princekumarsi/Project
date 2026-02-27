@@ -1,0 +1,386 @@
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  color: #000;
+}
+
+.template9-resume {
+  width: 190mm;
+  min-height: 277mm;
+  margin: 0 auto;
+  background: #fff;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Header */
+.template9-header {
+  text-align: center;
+  padding-bottom: 8mm;
+  margin-bottom: 8mm;
+  border-bottom: 3px solid #2c3e50;
+}
+
+.template9-name-section {
+  margin-bottom: 4mm;
+}
+
+.template9-name {
+  font-size: 24pt;
+  font-weight: normal;
+  margin: 0 0 3mm 0;
+  letter-spacing: 2pt;
+  text-transform: uppercase;
+  color: #2c3e50;
+}
+
+.template9-title {
+  font-size: 12pt;
+  font-weight: normal;
+  margin: 0;
+  color: #555;
+  font-style: italic;
+}
+
+.template9-contact-section {
+  margin-top: 5mm;
+}
+
+.template9-contact-row {
+  margin-bottom: 2mm;
+}
+
+.template9-contact-item {
+  font-size: 9pt;
+  color: #333;
+  margin: 0 4mm;
+  display: inline-block;
+}
+
+/* Sections */
+.template9-section {
+  margin-bottom: 5mm;
+  page-break-inside: avoid;
+}
+
+.template9-section-title {
+  font-size: 12pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 2pt;
+  color: #2c3e50;
+  margin: 0 0 3mm 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.template9-title-line {
+  flex: 1;
+  height: 1px;
+  background: #2c3e50;
+  margin: 0 4mm;
+}
+
+.template9-text {
+  font-size: 10pt;
+  line-height: 1.7;
+  text-align: justify;
+  margin: 0;
+  color: #333;
+}
+
+/* Skills */
+.template9-skills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3mm;
+  margin-top: 3mm;
+}
+
+.template9-skill-tag {
+  font-size: 9.5pt;
+  padding: 2mm 4mm;
+  background: #ecf0f1;
+  border: 1px solid #bdc3c7;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+/* Work Experience */
+.template9-work-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template9-work-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 3mm;
+  flex-wrap: wrap;
+}
+
+.template9-work-left {
+  flex: 1;
+}
+
+.template9-work-role {
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 0 0 1mm 0;
+  color: #2c3e50;
+}
+
+.template9-work-company {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 0 0 1mm 0;
+  color: #444;
+}
+
+.template9-work-location {
+  font-size: 9.5pt;
+  margin: 0;
+  color: #666;
+}
+
+.template9-work-right {
+  margin-left: 5mm;
+}
+
+.template9-work-date {
+  font-size: 9.5pt;
+  color: #666;
+  white-space: nowrap;
+  font-style: italic;
+}
+
+.template9-work-duties {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  padding-left: 5mm;
+}
+
+.template9-duty {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  position: relative;
+  text-align: justify;
+}
+
+.template9-duty::before {
+  content: "▸";
+  position: absolute;
+  left: -4mm;
+  color: #2c3e50;
+}
+
+/* Education */
+.template9-education-item {
+  margin-bottom: 3mm;
+}
+
+.template9-education-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.template9-education-left {
+  flex: 1;
+}
+
+.template9-degree {
+  font-size: 11.5pt;
+  font-weight: bold;
+  margin: 0 0 1mm 0;
+  color: #2c3e50;
+}
+
+.template9-school {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 0 0 1mm 0;
+  color: #444;
+}
+
+.template9-school-location {
+  font-size: 9.5pt;
+  margin: 0 0 1mm 0;
+  color: #666;
+}
+
+.template9-cgpa {
+  font-size: 9.5pt;
+  margin: 0;
+  color: #666;
+}
+
+.template9-education-right {
+  margin-left: 5mm;
+}
+
+.template9-education-date {
+  font-size: 9.5pt;
+  color: #666;
+  white-space: nowrap;
+  font-style: italic;
+}
+
+/* Projects */
+.template9-project-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template9-project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2mm;
+  flex-wrap: wrap;
+}
+
+.template9-project-name {
+  font-size: 11.5pt;
+  font-weight: bold;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.template9-project-date {
+  font-size: 9.5pt;
+  color: #666;
+  font-style: italic;
+  margin-left: 5mm;
+}
+
+.template9-project-tech {
+  font-size: 9.5pt;
+  color: #666;
+  font-style: italic;
+  margin: 0 0 2mm 0;
+}
+
+.template9-project-points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  padding-left: 5mm;
+}
+
+.template9-project-point {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  position: relative;
+  text-align: justify;
+}
+
+.template9-project-point::before {
+  content: "▸";
+  position: absolute;
+  left: -4mm;
+  color: #2c3e50;
+}
+
+/* Certifications */
+.template9-certifications {
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+
+.template9-cert {
+  font-size: 10pt;
+}
+
+.template9-cert-name {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.template9-cert-separator {
+  margin: 0 3mm;
+  color: #999;
+}
+
+.template9-cert-issuer {
+  color: #666;
+}
+
+.template9-cert-date {
+  color: #999;
+}
+
+/* Achievements */
+.template9-achievement-item {
+  margin-bottom: 3mm;
+}
+
+.template9-achievement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2mm;
+  flex-wrap: wrap;
+}
+
+.template9-achievement-name {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #2c3e50;
+  margin: 0;
+}
+
+.template9-achievement-date {
+  font-size: 9.5pt;
+  color: #666;
+  font-style: italic;
+  margin-left: 5mm;
+}
+
+.template9-achievement-points {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  padding-left: 5mm;
+}
+
+.template9-achievement-point {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  position: relative;
+  text-align: justify;
+}
+
+.template9-achievement-point::before {
+  content: "▸";
+  position: absolute;
+  left: -4mm;
+  color: #2c3e50;
+}
+
+/* Languages & Interests */
+.template9-languages,
+.template9-interests {
+  font-size: 10pt;
+  line-height: 1.7;
+  margin: 0;
+  text-align: center;
+  color: #333;
+}

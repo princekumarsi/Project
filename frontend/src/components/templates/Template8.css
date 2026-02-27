@@ -1,0 +1,327 @@
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #000;
+}
+
+.template8-resume {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  box-sizing: border-box;
+}
+
+.template8-container {
+  display: flex;
+  width: 100%;
+  min-height: 297mm;
+}
+
+/* Left Sidebar */
+.template8-sidebar {
+  width: 65mm;
+  background: #1a365d;
+  color: #fff;
+  padding: 15mm 8mm;
+  box-sizing: border-box;
+}
+
+.template8-sidebar-header {
+  border-bottom: 2px solid #fff;
+  padding-bottom: 8mm;
+  margin-bottom: 10mm;
+}
+
+.template8-name {
+  font-size: 24pt;
+  font-weight: bold;
+  margin: 0 0 4mm 0;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  line-height: 1.2;
+}
+
+.template8-job-title {
+  font-size: 10pt;
+  margin: 3mm 0 0 0;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.template8-sidebar-section {
+  margin-bottom: 6mm;
+  page-break-inside: avoid;
+}
+
+.template8-sidebar-title {
+  font-size: 11pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  margin: 0 0 6mm 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 2mm;
+}
+
+.template8-contact-details {
+  font-size: 9pt;
+  line-height: 1.6;
+}
+
+.template8-contact-item {
+  margin-bottom: 3mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.template8-contact-label {
+  font-weight: bold;
+  margin-bottom: 1mm;
+  font-size: 8.5pt;
+}
+
+.template8-link {
+  word-break: break-all;
+}
+
+.template8-skills-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.template8-skill-item {
+  font-size: 9pt;
+  margin-bottom: 2mm;
+  padding-left: 3mm;
+  position: relative;
+}
+
+.template8-skill-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+}
+
+.template8-cert-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.template8-cert-item {
+  margin-bottom: 4mm;
+  font-size: 9pt;
+}
+
+.template8-cert-name {
+  font-weight: bold;
+  margin-bottom: 1mm;
+}
+
+.template8-cert-issuer {
+  font-size: 8.5pt;
+  margin-bottom: 1mm;
+}
+
+.template8-cert-date {
+  font-size: 8pt;
+  opacity: 0.9;
+}
+
+/* Main Content */
+.template8-main {
+  flex: 1;
+  padding: 15mm 12mm;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.template8-section {
+  margin-bottom: 5mm;
+  page-break-inside: avoid;
+}
+
+.template8-main-title {
+  font-size: 12pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1pt;
+  color: #1a365d;
+  margin: 0 0 3mm 0;
+  padding-bottom: 1mm;
+  border-bottom: 2px solid #1a365d;
+}
+
+.template8-summary-text {
+  font-size: 10pt;
+  line-height: 1.6;
+  text-align: justify;
+  margin: 0;
+}
+
+/* Experience */
+.template8-experience-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template8-experience-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 3mm;
+  flex-wrap: wrap;
+}
+
+.template8-experience-title-group {
+  flex: 1;
+}
+
+.template8-job-title {
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 1mm 0;
+  color: #1a365d;
+}
+
+.template8-company {
+  font-size: 10pt;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 1mm;
+}
+
+.template8-location {
+  font-size: 9pt;
+  color: #666;
+}
+
+.template8-date {
+  font-size: 9pt;
+  color: #666;
+  white-space: nowrap;
+  margin-left: 5mm;
+}
+
+.template8-description-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.template8-bullet {
+  font-size: 9pt;
+  line-height: 1.3;
+  margin-bottom: 1mm;
+  padding-left: 4mm;
+  position: relative;
+  text-align: justify;
+}
+
+.template8-bullet::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #1a365d;
+  font-weight: bold;
+}
+
+/* Education */
+.template8-education-item {
+  margin-bottom: 3mm;
+}
+
+.template8-education-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.template8-degree {
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 1mm 0;
+  color: #1a365d;
+}
+
+.template8-school {
+  font-size: 10pt;
+  font-weight: 600;
+  margin: 0 0 1mm 0;
+}
+
+.template8-school-location {
+  font-size: 9pt;
+  color: #666;
+  margin: 0 0 1mm 0;
+}
+
+.template8-cgpa {
+  font-size: 9pt;
+  color: #666;
+  margin: 0;
+}
+
+/* Projects */
+.template8-project-item {
+  margin-bottom: 4mm;
+  page-break-inside: avoid;
+}
+
+.template8-project-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2mm;
+  flex-wrap: wrap;
+}
+
+.template8-project-title {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #1a365d;
+  margin: 0;
+}
+
+.template8-project-tech {
+  font-size: 9pt;
+  color: #666;
+  font-style: italic;
+}
+
+/* Achievements */
+.template8-achievement-item {
+  margin-bottom: 3mm;
+}
+
+.template8-achievement-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2mm;
+}
+
+.template8-achievement-title {
+  font-size: 10.5pt;
+  font-weight: bold;
+  color: #1a365d;
+  margin: 0;
+}
+
+/* Interests */
+.template8-interests {
+  font-size: 10pt;
+  line-height: 1.6;
+  margin: 0;
+}

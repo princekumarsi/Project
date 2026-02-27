@@ -122,7 +122,7 @@ const AnalysisView = ({
             </>
           ) : (
             <>
-              <Wand2 /> Start Optimization
+              <Wand2 /> Start Optimization your current resume by answering questions
             </>
           )}
         </button>

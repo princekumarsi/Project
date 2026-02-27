@@ -1,330 +1,389 @@
- .resume {
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  width: 170mm;
-  margin: 0 auto;
-    min-height: 297mm;
-  background-color: white;
-  color: #333;
-  box-sizing: border-box;
-}
+/* Template4.css - Enhanced Professional Design: ATS-Optimized, Visually Balanced for Impact */
+/* Typography: Base 11px for descriptions, 12px for titles. Clean hierarchy with subtle shadows and rounded edges. */
+/* Scheme: Deep teal accents for modernity, high contrast for readability. Font: Helvetica for versatility. */
+/* Layout: Optimized spacing, icon-like bullets, subtle dividers for scannability to impress recruiters. */
+/* Fixes: Aligned education dates with flexbox; Skills in 3-column grid; Bullets visible in PDF via list-style fallback. */
 
-.resume-inner {
-  padding: 10mm;  /* reliable in PDF */
-  box-sizing: border-box;
-}
-
-
-/* Header */
-.resume-headerr {
-  text-align: left;
-  position: relative;
-  
-}
-
-.resume-headerr h1 {
-  font-size: 29px;
-  color:black;
-  font-weight: bold;
-}
-
-.resume-headerr h2 {
-  font-size: 15px;
-}
-
-.contact-info {
-  font-size: 12px;
-  color: #555;
-  margin-bottom: 20px;
-  position: absolute;
-  top: 30px;
-}
-
-.contact-info span {
-  margin-right: 5px;
-}
-
-/* Summary */
-.summary {
-  margin-bottom: 20px;
-  padding-top: 0;
-  border-top: none;
-}
-
-.template-4-section-title {
-  font-size: 13px;
-  font-weight: bold;
-  text-transform: uppercase;
-  border-bottom: 1px solid black !important; /* This single line adds the underline */
-  padding-bottom: 3px;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.summary-text {
-  font-size: 12px;
+body {
+  font-family: 'Helvetica', 'Arial', sans-serif;
+  color: #1a1a1a;
+  margin: 0;
+  padding: 0;
+  background: white;
   line-height: 1.5;
-  margin-top:10px;
 }
 
-/* Two-column layout */
-.resume-body {
-  display: grid;
-  grid-template-columns: 276px 1fr;
-  column-gap: 10px;
-  margin-top:30px;
+@page {
+  size: A4;
+  margin: 12mm;
+  background: white;
 }
 
-
-
-/* Skills */
-.skills {
-  padding-bottom: 10px;
+.template4-resume {
+  width: 190mm;
+  margin: 0 auto;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.skills-grid {
-  margin-top:10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
+.template4-main-content {
+  padding: 1.5rem;
+  background: white;
 }
 
-.skill-item {
-  padding: 5px 10px;
-  border-radius: 4px;
+.template4-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 3px solid #0d9488;
+  background: linear-gradient(to bottom, #f8fafc, white);
+}
+
+.template4-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0d9488;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: 1.5px;
+  text-shadow: 0 1px 2px rgba(13, 148, 136, 0.1);
+}
+
+.template4-contact-info {
+  margin: 0;
+}
+
+.template4-contact-line {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin: 0.25rem 0;
+  letter-spacing: 0.5px;
+}
+
+.template4-contact-item {
+  margin: 0 0.75rem;
+  font-weight: 500;
+}
+
+.template4-section {
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: white;
+}
+
+.template4-section-title {
   font-size: 12px;
-  background-color: #f0f0f0;
-  /* text-decoration: underline; */
-  /* line-height: 15px; */
+  font-weight: 700;
+  color: #0d9488;
+  margin: 0 0 0.75rem 0;
+  padding: 0.25rem 0.5rem;
+  background: #ecfdf5;
+  border-radius: 4px 0 4px 0;
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.template4-section-text {
+  font-size: 11px;
+  color: #374151;
+  margin: 0;
+  text-align: justify;
+  padding: 0 0.25rem;
+}
+
+/* Skills: 3-column grid with teal dots for quick visual scan */
+.template4-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+.template4-skill-item {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.template4-skill-bullet {
+  width: 6px;
+  height: 6px;
+  background: #0d9488;
+  border-radius: 50%;
+  margin-right: 0.5rem;
+  box-shadow: 0 0 4px rgba(13, 148, 136, 0.3);
+  flex-shrink: 0;
+}
+
+/* Experience: Card-like with rounded corners, bold titles for emphasis */
+.template4-experience-item,
+.template4-project-item,
+.template4-achievement-item,
+.template4-education-item {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-radius: 6px;
+  border-left: 4px solid #0d9488;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+}
+
+.template4-experience-header,
+.template4-project-header,
+.template4-achievement-header,
+.template4-education-header {
+  margin-bottom: 0.5rem;
+}
+
+.template4-job-title,
+.template4-project-title,
+.template4-achievement-title,
+.template4-degree {
+  font-size: 12px;
+  font-weight: 700;
+  color: #0d9488;
+  margin: 0 0 0.25rem 0;
+  letter-spacing: 0.5px;
+}
+
+.template4-experience-meta,
+.template4-project-meta,
+.template4-education-meta,
+.template4-achievement-header .template4-dates {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 0.5rem;
+}
+
+.template4-company,
+.template4-university,
+.template4-tech-stack {
+  font-style: italic;
+  text-transform: capitalize;
+}
+
+.template4-dates,
+.template4-education-dates {
+  font-weight: 600;
+  color: #0d9488;
   white-space: nowrap;
 }
 
-/* education styling */
-/* Education Section */
-.education {
-  margin-top: 20px;
+.template4-description-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
 }
 
-.education-container {
-  margin-bottom: 1.5rem;
-  margin-top: 10px;
+.template4-bullet-point {
+  font-size: 11px;
+  color: #374151;
+  margin-bottom: 0.2rem;
+  position: relative;
+  padding-left: 1.25rem;
+  line-height: 1.3;
 }
 
-.education-upper {
-  margin-bottom: 0.3rem;
+.template4-bullet-point::before {
+  content: "➤";
+  position: absolute;
+  left: 0;
+  color: #0d9488;
+  font-weight: bold;
+  font-size: 10px;
 }
 
-.education-lower {
+/* Education: Flex layout for aligned dates */
+.template4-education-item {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 1rem;
 }
 
-.school-info {
+.template4-education-header {
+  flex: 1;
+  min-width: 0;
+}
+
+.template4-education-meta {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.template4-gpa {
+  color: #059669;
+  font-weight: 700;
+  background: #ecfdf5;
+  padding: 0.125rem 0.5rem;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+.template4-education-dates {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 11px;
+  color: #64748b;
+  white-space: nowrap;
+  font-weight: 500;
+  padding-top: 0.25rem; /* Align with degree title vertically */
+}
+
+/* Projects: Italic tech for tech-savvy appeal */
+.template4-tech-stack {
+  margin-right: 1rem;
+  color: #059669;
+}
+
+/* Certifications: Clean horizontal with divider */
+.template4-cert-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.template4-cert-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px dotted #d1d5db;
+  font-size: 11px;
+}
+
+.template4-cert-name {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.template4-cert-date {
+  color: #64748b;
+  font-style: italic;
+}
+
+/* Languages & Interests: Side-by-side for efficiency, with subtle bullets */
+.template4-languages-interests {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.template4-subsection {
   flex: 1;
 }
 
-.date-info {
-  margin-left: 1rem;
-  text-align: right;
-}
-
-.degree {
-  font-size: 13px;
-  font-weight: bold;
-  margin: 0;
-  color: #333;
-}
-
-.university {
+.template4-subsection-title {
   font-size: 12px;
-  color: #4a5568;
-  margin: 0 0 0.1rem 0;
-}
-
-.gpa {
-  font-size: 0.75rem;
-  color: #4a5568;
-  font-style: italic;
-  margin: 0;
-}
-
-.dates {
-  font-size: 0.75rem;
-  color: #718096;
-  white-space: nowrap;
-}
-
-.info-capital {
-  text-transform: capitalize;
-}
-
-
-/* Common item styling */
-
-.projects,
-.experience,
-.interests,
-.languages,
-.certifications,
-.education {
-  margin-top:15px;
-}
-
-
-
-.project-item,
-.experience-item,
-.achievement-item,
-.education-item {
-  margin-bottom: 15px;
-  margin-top:10px;
-}
-
-.project-item h4,
-.experience-item h4,
-.achievement-item h4,
-.education-item h4 {
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.project-details,
-.company,
-.cert-details,
-.school {
-  font-size: 12px;
-  font-style: italic;
-  color: #777;
-  
-}
-
-.project-details a {
-  color: #10c0d4;
-  text-decoration: none;
-}
-
-.project-title{
-  font-size: 13px;
-}
-
-.project-details a:hover {
-  text-decoration: underline;
-}
-
-
-.certifications {
-  margin-top: 20px;
-}
-
-
-
-.certifications .section-title {
-  font-size: 13px;
-  font-weight: bold;
+  font-weight: 700;
+  color: #0d9488;
+  margin: 0 0 0.5rem 0;
   text-transform: uppercase;
-  margin-bottom: 10px;
-  color: #333;
+  letter-spacing: 0.5px;
 }
 
-.certification-item {
-  margin-bottom: 15px;
+.template4-inline-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 11px;
+  color: #374151;
 }
 
-.certification-item h4 {
-  font-size: 13.5px;
-  font-weight: bold;
-  margin-bottom: 3px;
-  color: #111;
-}
-
-.cert-details {
-  font-size: 12px;
-  color: #777;
-  font-style: italic;
-}
-
-
-.cert-details .date {
-  font-style: normal;
-  color: #333;
-}
-
-ul {
-  list-style-type: none;
-  padding-left: 0;
-  margin: 5px 0;
-}
-
-li {
-  font-size: 12px;
-  margin-bottom: 5px;
+.template4-inline-list li {
   position: relative;
-  padding-left: 15px;
+  padding-left: 0.5rem;
 }
 
-li::before {
+.template4-inline-list li::before {
   content: "•";
   position: absolute;
   left: 0;
-  color: #333;
-  font-size: 12px;
+  color: #0d9488;
+  font-weight: bold;
 }
 
-/* Footer */
-.interests {
-  margin-top: 20px;
+@media print {
+  body {
+    background: white !important;
+  }
+
+  @page {
+    background: white !important;
+  }
+
+  .template4-resume {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    max-width: none !important;
+    background: white !important;
+  }
+
+  .template4-main-content {
+    padding: 1rem !important;
+    background: white !important;
+  }
+
+  .template4-section {
+    background: white !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .template4-experience-item,
+  .template4-project-item,
+  .template4-achievement-item,
+  .template4-education-item {
+    background: transparent !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    border-left: 2px solid #0d9488 !important;
+  }
+
+  .template4-bullet-point,
+  .template4-skill-item {
+    page-break-inside: avoid !important;
+  }
+
+  /* Ensure bullets visible in PDF: Fallback to standard disc list-style */
+  .template4-description-list {
+    list-style-type: disc !important;
+    padding-left: 1.25rem !important;
+    margin-left: 0 !important;
+  }
+
+  .template4-bullet-point {
+    position: static !important;
+    padding-left: 0 !important;
+  }
+
+  .template4-bullet-point::before {
+    content: none !important;
+  }
+
+  .template4-section-title {
+    color: #0d9488 !important;
+    background: #ecfdf5 !important;
+  }
+
+  .template4-skill-bullet {
+    background: #0d9488 !important;
+  }
+
+  .template4-skills-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
 }
-
-.interests-list {
-  list-style: none;
-  padding-left: 0;
-  margin-top: 10px;
-}
-
-.interest-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-
-
-.interest-text {
-  font-size: 12px;
-  color: #333;
-}
-
-.languages {
-  margin-top: 20px;
-}
-
-.languages-list {
-  list-style: none;
-  padding-left: 0;
-  margin-top: 10px;
-}
-
-.language-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-
-
-.language-text {
-  font-size: 12px;
-  color: #333;
-}
-
-.capitalize{
-  text-transform: capitalize;
-}
-
-.uppercase{
-  text-transform: uppercase;
-}
-
-

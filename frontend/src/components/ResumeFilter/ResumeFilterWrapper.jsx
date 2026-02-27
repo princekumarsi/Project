@@ -14,7 +14,7 @@ const ResumeFilterWrapper = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative font-sans bg-gradient-to-br from-indigo-50 to-purple-100">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-3 sm:p-4 md:p-6 relative font-sans bg-gradient-to-br from-indigo-50 to-purple-100 overflow-x-hidden">
       {/* Nested routes for ResumeFilter */}
       <Routes>
         <Route index element={<StartPage/>} />
