@@ -68,6 +68,11 @@ const [textLoading, setTextLoading] = useState(false);
     description: "",
   });
 
+  // Internship section title (user can rename to Experience, etc.)
+  const [internshipSectionTitle, setInternshipSectionTitle] = useState(
+    toggle === "fresher" ? "Internships" : "Additional Internships"
+  );
+
   // New sections state
   const [newInternship, setNewInternship] = useState({
     role: "",
@@ -1784,6 +1789,12 @@ const [textLoading, setTextLoading] = useState(false);
             className="flex-1 border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none"
             placeholder="Add a skill (start typing for suggestions)"
             value={newSkill}
+            onFocus={() => {
+              // When user focuses the field with no input, show a default list of common skills
+              if (!newSkill) {
+                fetchSkillSuggestions("");
+              }
+            }}
             onChange={(e) => {
               setNewSkill(e.target.value);
               if (e.target.value.length > 0) {
@@ -1836,7 +1847,7 @@ const [textLoading, setTextLoading] = useState(false);
         </div>
 
         {/* Skill Suggestions Dropdown */}
-        {showSuggestions && newSkill && skillSuggestions.length > 0 && (
+        {showSuggestions && skillSuggestions.length > 0 && (
           <ul className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
             {skillSuggestions.map((suggestion, index) => (
               <li
@@ -1883,6 +1894,12 @@ const [textLoading, setTextLoading] = useState(false);
             className="flex-1 border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none"
             placeholder="Add a language (start typing for suggestions)"
             value={newLanguage}
+            onFocus={() => {
+              // Show a default list of common languages on focus
+              if (!newLanguage) {
+                fetchLanguageSuggestions("");
+              }
+            }}
             onChange={(e) => {
               setNewLanguage(e.target.value);
               if (e.target.value.length > 0) {
@@ -1938,9 +1955,7 @@ const [textLoading, setTextLoading] = useState(false);
         </div>
 
         {/* Language Suggestions Dropdown */}
-        {showLanguageSuggestions &&
-          newLanguage &&
-          languageSuggestions.length > 0 && (
+        {showLanguageSuggestions && languageSuggestions.length > 0 && (
             <ul className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
               {languageSuggestions.map((suggestion, index) => (
                 <li
@@ -1990,6 +2005,12 @@ const [textLoading, setTextLoading] = useState(false);
             className="flex-1 border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-300 outline-none"
             placeholder="Add an interest or hobby (start typing for suggestions)"
             value={newInterest}
+            onFocus={() => {
+              // Show a default list of common interests/hobbies on focus
+              if (!newInterest) {
+                fetchInterestSuggestions("");
+              }
+            }}
             onChange={(e) => {
               setNewInterest(e.target.value);
               if (e.target.value.length > 0) {
@@ -2045,9 +2066,7 @@ const [textLoading, setTextLoading] = useState(false);
         </div>
 
         {/* Interest Suggestions Dropdown */}
-        {showInterestSuggestions &&
-          newInterest &&
-          interestSuggestions.length > 0 && (
+        {showInterestSuggestions && interestSuggestions.length > 0 && (
             <ul className="absolute z-10 top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto">
               {interestSuggestions.map((suggestion, index) => (
                 <li
@@ -2338,9 +2357,35 @@ const [textLoading, setTextLoading] = useState(false);
       {(toggle === "fresher" || showSections.internships) && (
         <div className="space-y-4 mb-6">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-700">
-              {toggle === "fresher" ? "Internships" : "Additional Internships"}
-            </h2>
+            <div className="flex items-center gap-3">
+              <h2 className="text-xl font-semibold text-gray-700">
+                {internshipSectionTitle ||
+                  (toggle === "fresher"
+                    ? "Internships"
+                    : "Additional Internships")}
+              </h2>
+              <button
+                type="button"
+                className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 underline-offset-2 hover:underline"
+                onClick={() => {
+                  const current =
+                    internshipSectionTitle ||
+                    (toggle === "fresher"
+                      ? "Internships"
+                      : "Additional Internships");
+                  const next = window.prompt(
+                    "Edit section title (e.g. Internships or Experience):",
+                    current
+                  );
+                  if (next !== null) {
+                    setInternshipSectionTitle(next.trim());
+                  }
+                }}
+              >
+                <Pencil className="w-3 h-3" />
+                <span>Edit title</span>
+              </button>
+            </div>
             {/* {toggle==="fresher" && (
               <button
                 onClick={() =>

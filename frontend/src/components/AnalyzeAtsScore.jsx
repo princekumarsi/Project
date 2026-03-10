@@ -115,20 +115,46 @@ const AnalyzeAtsScore = () => {
         setParsedResumeText(newParsedText);
         addScoreToHistory(analysisData.overall_score);
 
-        const gapsRes = await fetch(
-          `${import.meta.env.VITE_BASE_URL}/api/get_keyword_gaps`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              jd_text: jdText,
-              resume_text: newParsedText,
-            }),
+        // Use keyword-gap data from analyze_resume when present (one pipeline, no duplicate skill matching)
+        const fromAnalyze =
+          analysisData.keyword_gaps &&
+          (Array.isArray(analysisData.keyword_gaps.present_keywords) ||
+            Array.isArray(analysisData.present_keywords));
+        if (fromAnalyze) {
+          setKeywordGaps(
+            analysisData.keyword_gaps || {
+              jd_skills: analysisData.jd_skills,
+              resume_skills: analysisData.resume_skills,
+              present_keywords: analysisData.present_keywords,
+              missing_keywords: analysisData.missing_keywords,
+              jd_skill_match_ratio: analysisData.jd_skill_match_ratio,
+            }
+          );
+          // Optional: log that second keyword-gap call was not needed
+          if (typeof console !== "undefined" && console.info) {
+            console.info("[KEYWORD_GAPS] Using data from analyze_resume; skipped redundant get_keyword_gaps call.");
           }
-        );
-        const gapsData = await gapsRes.json();
-        if (gapsRes.ok) {
-          setKeywordGaps(gapsData);
+        } else {
+          const gapsPayload = {
+            jd_text: jdText,
+            resume_text: newParsedText,
+          };
+          if (analysisData.resume_hash && analysisData.jd_hash) {
+            gapsPayload.resume_hash = analysisData.resume_hash;
+            gapsPayload.jd_hash = analysisData.jd_hash;
+          }
+          const gapsRes = await fetch(
+            `${import.meta.env.VITE_BASE_URL}/api/get_keyword_gaps`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(gapsPayload),
+            }
+          );
+          const gapsData = await gapsRes.json();
+          if (gapsRes.ok) {
+            setKeywordGaps(gapsData);
+          }
         }
 
         setCurrentStep("SHOW_MATCH_ANALYSIS");

@@ -13,6 +13,7 @@ import Template11 from "./templates/Template11";
 import Template12 from "./templates/Template12";
 import Template13 from "./templates/Template13";
 import Template14 from "./templates/Template14";
+import Template16 from "./templates/Template16";
 
 // Dummy data for template preview thumbnails
 export const dummyData = {
@@ -80,46 +81,48 @@ export const dummyData = {
 };
 
 // Category definitions
-export const categories = [
-  { id: "all", name: "All Templates", icon: Folder },
-  { id: "simple", name: "Simple", icon: Star },
-  { id: "modern", name: "Modern", icon: Lightbulb },
-  { id: "one-column", name: "One Column", icon: FileText },
-  { id: "professional", name: "Professional", icon: Briefcase },
-  { id: "ats", name: "ATS", icon: CheckCircle },
-];
+// For now, hide category tabs/types in the UI by exporting an empty array.
+// The template grid will still work, but without "Simple / Modern / ATS" labels.
+export const categories = [];
 
 // Template configurations with categories
-// Minimum 6 templates per category; screenshot templates (Galaxy, Eclipse, Aether, Orbit, Celestial, Solstice, Astral, Starburst, Comet, Astralis, Zenith) in correct categories
+// For now, only expose a limited set of templates in the UI.
+// Other templates still exist and can be rendered for existing resumes,
+// but they are hidden from the template selection grid.
 export const templates = [
-  // ----- From screenshots: Simple category -----
-  { id: "orbit", name: "Orbit", description: "Two-column layout with details and skills sidebar", PreviewComponent: Google, categories: ["simple", "one-column", "ats"] },
-  { id: "celestial", name: "Celestial", description: "Clean two-column with summary and experience", PreviewComponent: Template8, categories: ["simple", "ats"] },
-  { id: "solstice", name: "Solstice", description: "Single-column clean and minimal", PreviewComponent: Template9, categories: ["simple", "one-column", "ats"] },
-  // ----- Astral, Starburst, Comet (photo-capable templates) -----
-  { id: "astral", name: "Astral", description: "Includes a prominent profile image for a personal touch", PreviewComponent: Microsoft, categories: ["modern", "one-column"] },
-  { id: "starburst", name: "Starburst", description: "Modern and professional with clean structured layout", PreviewComponent: Template14, categories: ["professional"] },
-  { id: "comet", name: "Comet", description: "Vibrant template with dynamic color scheme and accents", PreviewComponent: Template13, categories: ["modern"] },
-  // ----- From screenshots: ATS category -----
-  { id: "galaxy", name: "Galaxy", description: "Clean two-column, ATS-friendly structure", PreviewComponent: Template8, categories: ["ats", "professional", "simple"] },
-  { id: "eclipse", name: "Eclipse", description: "Single-column with bold headers, ATS-optimized", PreviewComponent: Template7, categories: ["ats", "modern", "one-column"] },
-  { id: "aether", name: "Aether", description: "Professional single-column, clear sectioning", PreviewComponent: Template10, categories: ["ats", "professional", "one-column"] },
-  // ----- From screenshots: Modern category -----
-  { id: "astralis", name: "Astralis", description: "Modern with accent column and skill badges", PreviewComponent: Template13, categories: ["modern", "professional"] },
-  { id: "zenith", name: "Zenith", description: "Minimalist two-column, clean and structured", PreviewComponent: Template12, categories: ["modern", "ats", "professional"] },
-  // ----- Existing templates -----
-  { id: "microsoft", name: "Modern", description: "Clean, corporate style", PreviewComponent: Microsoft, categories: ["modern", "one-column", "ats"] },
-  { id: "google", name: "Classic", description: "Modern and minimalistic", PreviewComponent: Google, categories: ["simple", "modern", "one-column", "ats"] },
-  { id: "meta", name: "Slate", description: "Elegant, serif font style", PreviewComponent: Meta, categories: ["professional", "one-column"] },
-  { id: "template4", name: "Simple", description: "Clean and minimal", PreviewComponent: Template4, categories: ["simple", "one-column"] },
-  { id: "template5", name: "Management", description: "Executive style", PreviewComponent: Template5, categories: ["professional", "one-column"] },
-  { id: "template6", name: "Marketing Manager", description: "Marketing focused", PreviewComponent: Template6, categories: ["professional", "one-column"] },
-  { id: "template7", name: "Software Engineer", description: "Technical style", PreviewComponent: Template7, categories: ["modern", "one-column"] },
-  { id: "template8", name: "Two-Column", description: "ATS-friendly with sidebar", PreviewComponent: Template8, categories: ["ats", "professional"] },
-  { id: "template9", name: "Minimalist", description: "Clean horizontal lines", PreviewComponent: Template9, categories: ["simple", "one-column", "ats"] },
-  { id: "template10", name: "Professional", description: "Traditional style", PreviewComponent: Template10, categories: ["professional", "one-column", "ats"] },
-  { id: "template11", name: "Clean Accent", description: "Single-column with borders", PreviewComponent: Template11, categories: ["simple", "one-column", "ats"] },
-  { id: "template12", name: "Compact Dual", description: "Two-column layout", PreviewComponent: Template12, categories: ["ats", "professional"] },
-  { id: "template13", name: "Modern Color", description: "Colored headers", PreviewComponent: Template13, categories: ["modern", "one-column", "ats"] },
-  { id: "template14", name: "Executive", description: "Classic serif style", PreviewComponent: Template14, categories: ["professional", "one-column", "ats"] },
+  // Celestial
+  {
+    id: "celestial",
+    name: "Celestial",
+    description: "Clean two-column with summary and experience",
+    PreviewComponent: Template8,
+    categories: ["simple", "ats"],
+  },
+
+  // Zenith
+  {
+    id: "zenith",
+    name: "Zenith",
+    description: "Minimalist two-column, clean and structured",
+    PreviewComponent: Template12,
+    categories: ["modern", "ats", "professional"],
+  },
+
+  // Executive (base Template14)
+  {
+    id: "template14",
+    name: "Executive",
+    description: "Classic serif style",
+    PreviewComponent: Template14,
+    categories: ["professional", "one-column", "ats"],
+  },
+
+  // Academic (new single-column dense academic CV)
+  {
+    id: "academic",
+    name: "Academic",
+    description: "Dense academic-style one-page CV",
+    PreviewComponent: Template16,
+    categories: ["one-column", "ats", "professional"],
+  },
 ];

@@ -5,7 +5,7 @@ export const useGoogleSignIn = () => {
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const CLIENT_ID = "617265112177-2f6l38vl5c7t8cmeief28p1ik6ecboj9.apps.googleusercontent.com";
+  const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
   useEffect(() => {
     const initializeGoogle = () => {

@@ -35,6 +35,12 @@ const AnalysisView = ({
             {score}
             <span className="text-3xl text-gray-400">/100</span>
           </div>
+          <p className="mt-1 text-xs text-gray-400 max-w-xl mx-auto">
+            Based on JD tailoring (50%), content (20%), format, sections & style (30%). Safeguards prevent weak JD fit from receiving an inflated score.
+          </p>
+          <p className="mt-0.5 text-xs text-gray-400 max-w-xl mx-auto">
+            Overall score reflects suitability for this specific role, not just resume quality in isolation.
+          </p>
           <p className="mt-2 text-gray-700 font-medium max-w-2xl mx-auto">
             {analysis?.summary}
           </p>
@@ -45,12 +51,12 @@ const AnalysisView = ({
         {keywordGaps && (
           <div className="mb-6 border-t pt-4">
             <h4 className="font-semibold text-lg mb-2 text-gray-800">
-              Keyword Gap Analysis
+              Skill Gap Analysis
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-red-50 p-3 rounded-md border border-red-200">
                 <h5 className="font-bold text-red-700 mb-2">
-                  Missing Keywords & Qualifications
+                  Missing Skills
                 </h5>
                 <div className="flex flex-wrap gap-2">
                   {keywordGaps.missing_keywords?.map((kw) => (
@@ -72,7 +78,7 @@ const AnalysisView = ({
               </div>
               <div className="bg-green-50 p-3 rounded-md border border-green-200">
                 <h5 className="font-bold text-green-700 mb-2">
-                  Matched Keywords & Qualifications
+                  Matched Skills
                 </h5>
                 <div className="flex flex-wrap gap-2">
                   {keywordGaps.present_keywords?.map((kw) => (

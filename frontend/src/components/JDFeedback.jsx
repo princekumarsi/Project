@@ -60,13 +60,13 @@ export default function JDFeedback({ setCurrentStep, setCompletedSteps }) {
   setLoading(true);
 
   try {
-    console.log("🔁 Sending resume_text and jd_text to /analyze_resume");
+    console.log("🔁 Sending resume_text and jd_text to /api/analyze_resume");
 
     const formData = new URLSearchParams();
     formData.append("resume_text", manualForm);
     formData.append("jd_text", jdTexts);
 
-    const analysisRes = await fetch("http://127.0.0.1:5000/analyze_resume", {
+    const analysisRes = await fetch(`${import.meta.env?.VITE_BASE_URL || "http://127.0.0.1:5000"}/api/analyze_resume`, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -85,22 +85,27 @@ export default function JDFeedback({ setCurrentStep, setCompletedSteps }) {
     const parsedResume = analysis.parsed_resume_text;
     const score = analysis.overall_score;
 
-    console.log("🔁 Sending parsed resume to /get_keyword_gaps");
-    const gapRes = await fetch("http://127.0.0.1:5000/get_keyword_gaps", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jd_text: jdTexts,
-        resume_text: parsedResume,
-      }),
-    });
-
-    const gaps = await gapRes.json();
-    console.log("✅ Gaps Response:", gaps);
-
-    if (!gapRes.ok) {
-      console.error("❌ Gap Fetch Error:", gaps.error);
-      throw new Error(gaps.error || "Keyword gap fetch failed.");
+    // Use keyword-gap data from analyze_resume when present (avoids duplicate skill matching)
+    let gaps = analysis.keyword_gaps;
+    if (!gaps || (!Array.isArray(gaps.present_keywords) && !Array.isArray(analysis.present_keywords))) {
+      console.log("🔁 Fetching keyword gaps (not in analysis response)");
+      const gapRes = await fetch(`${import.meta.env?.VITE_BASE_URL || "http://127.0.0.1:5000"}/api/get_keyword_gaps`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jd_text: jdTexts,
+          resume_text: parsedResume,
+          ...(analysis.resume_hash && analysis.jd_hash ? { resume_hash: analysis.resume_hash, jd_hash: analysis.jd_hash } : {}),
+        }),
+      });
+      const gapsData = await gapRes.json();
+      if (!gapRes.ok) {
+        console.error("❌ Gap Fetch Error:", gapsData.error);
+        throw new Error(gapsData.error || "Keyword gap fetch failed.");
+      }
+      gaps = gapsData;
+    } else {
+      console.log("✅ Using keyword gaps from analyze_resume (no second call)");
     }
 
     // Update global state

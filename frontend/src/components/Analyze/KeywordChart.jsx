@@ -14,7 +14,7 @@ const KeywordChart = ({ keywordGaps }) => {
   if (!keywordGaps) return null;
   const data = [
     {
-      name: "Keywords Fit",
+      name: "Skills Fit",
       Matched:
         (keywordGaps.present_keywords?.length || 0) +
         (keywordGaps.matched_qualifications?.length || 0),
@@ -39,13 +39,13 @@ const KeywordChart = ({ keywordGaps }) => {
             dataKey="Matched"
             stackId="a"
             fill="#16a34a"
-            name="Matched Keywords"
+            name="Matched Skills"
           />
           <Bar
             dataKey="Missing"
             stackId="a"
             fill="#dc2626"
-            name="Missing Keywords"
+            name="Missing Skills"
           />
         </BarChart>
       </ResponsiveContainer>

@@ -34,6 +34,7 @@ import Template11 from "./templates/Template11";
 import Template12 from "./templates/Template12";
 import Template13 from "./templates/Template13";
 import Template14 from "./templates/Template14";
+import Template16 from "./templates/Template16";
 
 export default function TemplateBuilder({
   selectedTemplate,
@@ -82,6 +83,7 @@ export default function TemplateBuilder({
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [activeView, setActiveView] = useState("form"); // 'form' or 'preview' for mobile
   const [isTemplateBarVisible, setIsTemplateBarVisible] = useState(true); // show/hide categories + template carousel
+  const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false);
 
   // Switch template (used by top template grid)
   const handleSelectTemplate = (id) => {
@@ -348,6 +350,28 @@ export default function TemplateBuilder({
     }
   };
 
+  // If navigated from dashboard with autoDownload flag, trigger one-time PDF download
+  useEffect(() => {
+    const state = location.state || {};
+    if (!state.autoDownload || autoDownloadTriggered) return;
+
+    if (!previewRef.current) {
+      // Preview not ready yet; retry shortly
+      setTimeout(() => {
+        if (previewRef.current && !autoDownloadTriggered) {
+          console.log("Auto-downloading PDF after delayed mount");
+          setAutoDownloadTriggered(true);
+          handleDownloadPDF();
+        }
+      }, 600);
+      return;
+    }
+
+    console.log("Auto-downloading PDF from navigation state");
+    setAutoDownloadTriggered(true);
+    handleDownloadPDF();
+  }, [location.state, autoDownloadTriggered]);
+
   // Manual Save Function
   const defaultTemplateId = "microsoft";
   const isSaving = useRef(false);
@@ -395,27 +419,18 @@ export default function TemplateBuilder({
       'Content-Type': 'application/json'
     };
 
-    let response;
-    if (resumeId) {
-      console.log(`Updating resume with ID: ${resumeId}`);
-      response = await axios.put(
-        `${import.meta.env.VITE_BASE_URL}/api/update/${resumeId}`,
-        currentPayload,
-        { headers } // ✅ Use headers instead of withCredentials
-      );
-      console.log("✅ Saved (updated)", response.data);
-    } else {
-      console.log("Creating new resume");
-      response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/api/save`,
-        currentPayload,
-        { headers } // ✅ Use headers instead of withCredentials
-      );
-      console.log("✅ Saved (created)", response.data);
-      if (response.data._id) {
-        console.log("Setting new resumeId:", response.data._id);
-        setResumeId(response.data._id);
-      }
+    // Always create a NEW resume entry, even when editing an existing one.
+    // This ensures previous saved versions are preserved.
+    console.log("Creating new resume (no in-place updates)");
+    const response = await axios.post(
+      `${import.meta.env.VITE_BASE_URL}/api/save`,
+      currentPayload,
+      { headers }
+    );
+    console.log("✅ Saved (created)", response.data);
+    if (response.data._id) {
+      console.log("Setting new resumeId:", response.data._id);
+      setResumeId(response.data._id);
     }
     setSaveStatus("saved");
     setTimeout(() => setSaveStatus("idle"), 2000);
@@ -493,6 +508,8 @@ export default function TemplateBuilder({
         return <Template13 {...props} ref={previewRef} />;
       case "template14":
         return <Template14 {...props} ref={previewRef} />;
+      case "academic":
+        return <Template16 {...props} ref={previewRef} />;
       default:
         return <Microsoft {...props} ref={previewRef} />;
     }

@@ -1,0 +1,130 @@
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  font-family: "Times New Roman", serif;
+  color: #111;
+}
+
+.template16-resume {
+  width: 190mm;
+  margin: 0 auto;
+  background: #ffffff;
+  font-family: "Times New Roman", serif;
+  font-size: 10pt;
+  color: #111111;
+}
+
+.template16-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 4pt;
+  margin-bottom: 4pt;
+}
+
+.template16-header-left {
+  max-width: 60%;
+}
+
+.template16-name {
+  font-size: 20pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.template16-job-title {
+  font-size: 11pt;
+  margin: 0;
+}
+
+.template16-header-right {
+  text-align: right;
+  font-size: 9pt;
+}
+
+.template16-contact-line {
+  margin: 0;
+}
+
+.template16-main {
+  font-size: 9pt;
+  line-height: 1.1;
+}
+
+.template16-section {
+  margin-top: 4pt;
+}
+
+.template16-section-title {
+  font-size: 10pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 0.8pt solid #000000;
+  margin: 0 0 2pt 0;
+}
+
+.template16-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.template16-row-main {
+  flex: 1;
+  margin-right: 6pt;
+}
+
+.template16-row-title {
+  font-size: 9pt;
+}
+
+.template16-bold {
+  font-weight: 700;
+}
+
+.template16-company,
+.template16-location {
+  font-weight: 400;
+}
+
+.template16-row-dates {
+  white-space: nowrap;
+  font-size: 8.5pt;
+}
+
+.template16-subline {
+  font-size: 8.5pt;
+}
+
+.template16-block {
+  margin-top: 2pt;
+}
+
+.template16-list {
+  margin: 0 0 0 12pt;
+  padding: 0;
+  list-style-type: disc;
+}
+
+.template16-list li {
+  margin: 0;
+  padding: 0;
+}
+
+.template16-bullet-line {
+  margin-left: 8pt;
+}
+
+@media print {
+  .template16-resume {
+    box-shadow: none;
+  }
+}
+

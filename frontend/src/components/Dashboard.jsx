@@ -27,6 +27,7 @@ import Template11 from "./templates/Template11";
 import Template12 from "./templates/Template12";
 import Template13 from "./templates/Template13";
 import Template14 from "./templates/Template14";
+import Template16 from "./templates/Template16";
 
 const Dashboard = () => {
   const [editingResumeId, setEditingResumeId] = useState(null);
@@ -137,6 +138,8 @@ await axios.put(
         return <Template13 {...props} />;
       case "template14":
         return <Template14 {...props} />;
+      case "academic":
+        return <Template16 {...props} />;
 
       // New marketing aliases that reuse base templates
       case "orbit":
@@ -259,6 +262,19 @@ await axios.put(
   const handleAnalyzeScore = () => {
     console.log("Action: Navigate to analyze resume.");
     navigate("/analyze");
+  };
+
+  const handleDownloadResume = (resume) => {
+    console.log("Downloading resume from dashboard:", resume._id, resume.template);
+    setTemplate(resume.template || "microsoft");
+    navigate(`/builder/${resume.template || "microsoft"}`, {
+      state: {
+        content: resume.content || {},
+        resumeId: resume._id,
+        template: resume.template || "microsoft",
+        autoDownload: true,
+      },
+    });
   };
 
   const handleSelect = (resume) => {
@@ -501,6 +517,16 @@ await axios.put(
                           : "N/A"}
                       </p>
                       <div className="flex gap-2 sm:gap-3">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadResume(resume);
+                          }}
+                          className="flex-1 py-1.5 sm:py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors duration-200 text-xs sm:text-sm font-medium"
+                          title="Download Resume PDF"
+                        >
+                          <Download size={14} className="inline mr-1" /> Download
+                        </button>
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

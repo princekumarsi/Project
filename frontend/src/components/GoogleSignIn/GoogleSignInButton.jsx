@@ -18,8 +18,7 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
     const initializeGoogleSignIn = () => {
       try {
         window.google.accounts.id.initialize({
-          client_id:
-            "617265112177-2f6l38vl5c7t8cmeief28p1ik6ecboj9.apps.googleusercontent.com",
+          client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || "",
           callback: handleCredentialResponse,
         });
 

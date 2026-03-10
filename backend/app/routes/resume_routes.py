@@ -666,8 +666,8 @@ def download_pdf():
             "zenith": "template12",
             "comet": "template13",
             "astralis": "template13",
-            "starburst": "template14",
             "eclipse": "template7",
+            "academic": "template16",
         }
 
         base_template_id = alias_map.get(template_id, template_id)
@@ -3069,36 +3069,37 @@ body {
 }
 
 .template8-resume {
-  width: 210mm;
-  min-height: 297mm;
+  width: 190mm;
+  min-height: auto;
   margin: 0 auto;
   background: #fff;
   font-family: Arial, Helvetica, sans-serif;
   box-sizing: border-box;
+  padding: 8mm 10mm;
 }
 
 .template8-container {
   display: flex;
   width: 100%;
-  min-height: 297mm;
+  min-height: auto;
 }
 
 .template8-sidebar {
   width: 65mm;
-  background: #1a365d;
-  color: #fff;
-  padding: 15mm 8mm;
+  background: #ffffff;
+  color: #000000;
+  padding: 10mm 6mm;
   box-sizing: border-box;
 }
 
 .template8-sidebar-header {
-  border-bottom: 2px solid #fff;
+  border-bottom: 2px solid #000000;
   padding-bottom: 8mm;
   margin-bottom: 10mm;
 }
 
 .template8-name {
-  font-size: 24pt;
+  font-size: 20pt;
   font-weight: bold;
   margin: 0 0 4mm 0;
   text-transform: uppercase;
@@ -3115,7 +3116,7 @@ body {
 }
 
 .template8-sidebar-section {
-  margin-bottom: 6mm;
+  margin-bottom: 4mm;
   page-break-inside: avoid;
 }
 
@@ -3125,7 +3126,7 @@ body {
   text-transform: uppercase;
   letter-spacing: 1pt;
   margin: 0 0 6mm 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  border-bottom: 1px solid #000000;
   padding-bottom: 2mm;
 }
 
@@ -3197,36 +3198,36 @@ body {
 
 .template8-main {
   flex: 1;
-  padding: 15mm 12mm;
+  padding: 8mm 10mm;
   box-sizing: border-box;
   background: #fff;
 }
 
 .template8-section {
-  margin-bottom: 5mm;
+  margin-bottom: 3.5mm;
   page-break-inside: avoid;
 }
 
 .template8-main-title {
-  font-size: 12pt;
+  font-size: 11pt;
   font-weight: bold;
   text-transform: uppercase;
   letter-spacing: 1pt;
-  color: #1a365d;
+  color: #000000;
   margin: 0 0 3mm 0;
   padding-bottom: 1mm;
-  border-bottom: 2px solid #1a365d;
+  border-bottom: 2px solid #000000;
 }
 
 .template8-summary-text {
-  font-size: 10pt;
-  line-height: 1.6;
+  font-size: 9.5pt;
+  line-height: 1.15;
   text-align: justify;
   margin: 0;
 }
 
 .template8-experience-item {
-  margin-bottom: 4mm;
+  margin-bottom: 3mm;
   page-break-inside: avoid;
 }
 
@@ -3246,7 +3247,7 @@ body {
   font-size: 11pt;
   font-weight: bold;
   margin: 0 0 1mm 0;
-  color: #1a365d;
+  color: #000000;
 }
 
 .template8-company {
@@ -3276,8 +3277,8 @@ body {
 
 .template8-bullet {
   font-size: 9pt;
-  line-height: 1.3;
-  margin-bottom: 1mm;
+  line-height: 1.05;
+  margin-bottom: 0.2mm;
   padding-left: 4mm;
   position: relative;
   text-align: justify;
@@ -3287,7 +3288,7 @@ body {
   content: "•";
   position: absolute;
   left: 0;
-  color: #1a365d;
+  color: #000000;
   font-weight: bold;
 }
 
@@ -3305,7 +3306,7 @@ body {
   font-size: 11pt;
   font-weight: bold;
   margin: 0 0 1mm 0;
-  color: #1a365d;
+  color: #000000;
 }
 
 .template8-school {
@@ -3342,7 +3343,7 @@ body {
 .template8-project-title {
   font-size: 11pt;
   font-weight: bold;
-  color: #1a365d;
+  color: #000000;
   margin: 0;
 }
 
@@ -3366,7 +3367,7 @@ body {
 .template8-achievement-title {
   font-size: 10.5pt;
   font-weight: bold;
-  color: #1a365d;
+  color: #000000;
   margin: 0;
 }
 
@@ -3374,6 +3375,11 @@ body {
   font-size: 10pt;
   line-height: 1.6;
   margin: 0;
+}
+@media print {
+  .template8-resume {
+    transform: none;
+  }
 }
                 """)
             elif base_template_id == "template9":
@@ -4177,8 +4183,8 @@ body {
                 page.add_style_tag(content="""
 /* Template12 - Compact two-column design */
 .template12-resume {
-  width: 170mm;
-  min-height: 297mm;
+  width: 165mm;
+  min-height: auto;
   margin: 0 auto;
   background: white;
   font-family: Arial, sans-serif;
@@ -4186,7 +4192,7 @@ body {
 }
 
 .resume-inner {
-  padding: 8mm;
+  padding: 6mm;
   box-sizing: border-box;
 }
 
@@ -4454,8 +4460,8 @@ body {
                 page.add_style_tag(content="""
 /* Template14 - Executive style with horizontal dividers */
 .template14-resume {
-  width: 170mm;
-  min-height: 297mm;
+  width: 165mm;
+  min-height: auto;
   margin: 0 auto;
   background: white;
   font-family: 'Times New Roman', serif;
@@ -4463,7 +4469,7 @@ body {
 }
 
 .resume-inner {
-  padding: 10mm;
+  padding: 7mm;
   box-sizing: border-box;
 }
 
@@ -4480,7 +4486,7 @@ body {
 }
 
 .template14-name {
-  font-size: 24pt;
+  font-size: 20pt;
   font-weight: bold;
   margin: 0 0 2mm 0;
   text-transform: uppercase;
@@ -4488,7 +4494,7 @@ body {
 }
 
 .template14-job-title {
-  font-size: 12pt;
+  font-size: 11pt;
   margin: 0;
   font-style: italic;
   color: #4b5563;
@@ -4505,7 +4511,7 @@ body {
 }
 
 .template14-section {
-  margin-bottom: 5mm;
+  margin-bottom: 3.5mm;
   page-break-inside: avoid;
 }
 
@@ -4516,7 +4522,7 @@ body {
 }
 
 .template14-title-text {
-  font-size: 12pt;
+  font-size: 11pt;
   font-weight: bold;
   text-transform: uppercase;
   color: #1a1a1a;
@@ -4524,13 +4530,13 @@ body {
 }
 
 .template14-divider {
-  height: 1px;
-  background: #e5e7eb;
-  margin: 0 0 3mm 0;
+  height: 0;
+  background: transparent;
+  margin: 0;
 }
 
 .template14-item {
-  margin-bottom: 4mm;
+  margin-bottom: 3mm;
   page-break-inside: avoid;
 }
 
@@ -4542,19 +4548,19 @@ body {
 }
 
 .template14-item-title {
-  font-size: 11pt;
+  font-size: 10.5pt;
   font-weight: bold;
   color: #1a1a1a;
 }
 
 .template14-item-company {
-  font-size: 10pt;
+  font-size: 9.5pt;
   color: #4b5563;
   font-weight: normal;
 }
 
 .template14-item-location {
-  font-size: 10pt;
+  font-size: 9.5pt;
   color: #6b7280;
   font-weight: normal;
 }
@@ -4567,8 +4573,8 @@ body {
 }
 
 .template14-text {
-  font-size: 10pt;
-  line-height: 1.3;
+  font-size: 9pt;
+  line-height: 1.05;
   color: #374151;
   margin: 0;
   text-align: justify;
@@ -4581,9 +4587,9 @@ body {
 }
 
 .template14-list li {
-  font-size: 9pt;
-  line-height: 1.3;
-  margin-bottom: 1mm;
+  font-size: 8.5pt;
+  line-height: 1.05;
+  margin-bottom: 0.2mm;
   color: #374151;
   list-style-type: disc !important;
   display: list-item !important;
@@ -4593,6 +4599,144 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0;
+}
+@media print {
+  .template14-resume {
+    transform: none;
+  }
+}
+                """)
+
+            elif base_template_id == "template16":
+                page.add_style_tag(content="""
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: white;
+  font-family: "Times New Roman", serif;
+  color: #111;
+}
+
+.template16-resume {
+  width: 190mm;
+  margin: 0 auto;
+  background: #ffffff;
+  font-family: "Times New Roman", serif;
+  font-size: 10pt;
+  color: #111111;
+}
+
+.template16-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 4pt;
+  margin-bottom: 4pt;
+}
+
+.template16-header-left {
+  max-width: 60%;
+}
+
+.template16-name {
+  font-size: 20pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.template16-job-title {
+  font-size: 11pt;
+  margin: 0;
+}
+
+.template16-header-right {
+  text-align: right;
+  font-size: 9pt;
+}
+
+.template16-contact-line {
+  margin: 0;
+}
+
+.template16-main {
+  font-size: 9pt;
+  line-height: 1.1;
+}
+
+.template16-section {
+  margin-top: 4pt;
+}
+
+.template16-section-title {
+  font-size: 10pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 0.8pt solid #000000;
+  margin: 0 0 2pt 0;
+}
+
+.template16-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.template16-row-main {
+  flex: 1;
+  margin-right: 6pt;
+}
+
+.template16-row-title {
+  font-size: 9pt;
+}
+
+.template16-bold {
+  font-weight: 700;
+}
+
+.template16-company,
+.template16-location {
+  font-weight: 400;
+}
+
+.template16-row-dates {
+  white-space: nowrap;
+  font-size: 8.5pt;
+}
+
+.template16-subline {
+  font-size: 8.5pt;
+}
+
+.template16-block {
+  margin-top: 2pt;
+}
+
+.template16-list {
+  margin: 0 0 0 12pt;
+  padding: 0;
+  list-style-type: disc;
+}
+
+.template16-list li {
+  margin: 0;
+  padding: 0;
+}
+
+.template16-bullet-line {
+  margin-left: 8pt;
+}
+
+@media print {
+  .template16-resume {
+    box-shadow: none;
+  }
 }
                 """)
 
